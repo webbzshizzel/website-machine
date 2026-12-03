@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: Website Machine Connector
- * Description: Laat de Website Machine klantsites aanmaken op een subdomein van dit Multisite-netwerk en ze na betaling verhuizen naar een eigen domein.
+ * Plugin Name: Site2go Connector
+ * Description: Laat Site2go klantsites aanmaken op een subdomein van dit Multisite-netwerk en ze na betaling verhuizen naar een eigen domein.
  * Version: 0.1.0
  * Network: true
  *
@@ -154,6 +154,6 @@ add_action('wp_body_open', function () {
         return;
     }
     echo '<div style="background:#111;color:#fff;text-align:center;padding:8px;font:14px/1.4 sans-serif">'
-        . esc_html__('Voorbeeldsite: deze website is nog in opbouw en niet publiek.', 'website-machine')
+        . esc_html__('Voorbeeldsite: deze website is nog in opbouw en niet publiek.', 'site2go')
         . '</div>';
 });

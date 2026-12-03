@@ -1,4 +1,4 @@
-"""Website Machine: start met `python app.py` en open http://localhost:5000"""
+"""Site2go: start met `python app.py` en open http://localhost:5000"""
 import json
 import os
 import re

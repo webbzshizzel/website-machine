@@ -1,4 +1,4 @@
-"""Praat met het WordPress Multisite-netwerk (via de Website Machine Connector-plugin).
+"""Praat met het WordPress Multisite-netwerk (via de Site2go Connector-plugin).
 
 Stroom per klant:
 1. maak_proefsite()      -> klantnaam.<basisdomein> (niet geïndexeerd, balk 'voorbeeldsite')

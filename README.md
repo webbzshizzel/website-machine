@@ -1,9 +1,9 @@
-# Website Machine (testversie)
+# Site2go (testversie)
 
 Een klant beantwoordt een intakevragenlijst. Een AI-agent (Claude) maakt daaruit een bouwplan voor een
 WordPress.org-website: pagina's met uitgeschreven teksten, huisstijl, thema, plugins, domeinnaam-advies en
 een legal hub (privacy, cookies, voorwaarden, en bij een webshop ook herroepingsrecht en verzending).
-Elke klant krijgt eerst een **proefsite op een subdomein** (bv. `bakkerij.jouwmerk.be`, niet zichtbaar voor
+Elke klant krijgt eerst een **proefsite op een subdomein** (bv. `bakkerij.site2go.be`, niet zichtbaar voor
 zoekmachines). Na betaling verhuist de site met één klik naar het **eigen domein** van de klant.
 Dit draait op een WordPress Multisite; zie [SETUP-VIMEXX.md](SETUP-VIMEXX.md) om dat op te zetten.
 
@@ -19,7 +19,7 @@ Dit draait op een WordPress Multisite; zie [SETUP-VIMEXX.md](SETUP-VIMEXX.md) om
 | `machine/voorbeeld.py` | Maakt een HTML-voorbeeld van de site. |
 | `machine/wordpress.py` | Zet de pagina's op een WordPress-site via de REST API. |
 | `machine/netwerk.py` | Maakt proefsites op subdomeinen en verhuist ze naar een eigen domein. |
-| `wordpress-plugin/website-machine-connector.php` | Plugin voor het Multisite-netwerk (installeren in `mu-plugins`). |
+| `wordpress-plugin/site2go-connector.php` | Plugin voor het Multisite-netwerk (installeren in `mu-plugins`). |
 | `app.py` | De webpagina met het formulier. |
 
 ## Opstarten (op je eigen computer)
