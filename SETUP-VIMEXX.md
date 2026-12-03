@@ -17,8 +17,9 @@ Kan Vimexx geen wildcard aan? Dan werkt het ook, maar moet je per klant zelf een
 
 ## Stappen
 
-1. **Kies een basisdomein**, bv. `site2go.be` of een apart domein zoals `sites-site2go.be`.
-2. **Installeer WordPress** op dat domein (via de installer in het Vimexx-paneel).
+1. **Registreer `site2go.be`** bij Vimexx (Domeinnamen → Registreren), in hetzelfde account als je hosting,
+   en koppel het aan je hostingpakket. Doe dit snel: zolang het niet geregistreerd is, kan iemand anders het nemen.
+2. **Installeer WordPress** op `site2go.be` (via de installer in het Vimexx-paneel).
 3. **Zet Multisite aan**:
    - Zet in `wp-config.php`, boven de regel `/* That's all, stop editing! */`: `define('WP_ALLOW_MULTISITE', true);`
    - Ga in WordPress naar **Extra → Netwerkinstallatie**, kies **Subdomeinen** en klik op Installeren.
