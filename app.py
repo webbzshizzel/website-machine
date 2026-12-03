@@ -64,12 +64,12 @@ def verwerk():
 
 @app.get("/resultaat/<kid>")
 def resultaat(kid):
-    pad = OUTPUT / f"{kid}.plan.json"
-    if not re.fullmatch(r"[\w-]+", kid) or not pad.exists():
-        abort(404)
-    plan = SitePlan.model_validate_json(pad.read_text(encoding="utf-8"))
+    plan = laad_plan(kid)
+    from machine.netwerk import subdomein_voor
     return render_template("resultaat.html", plan=plan, kid=kid, modus=request.args.get("modus"),
-                           wp=bool(os.environ.get("WP_APP_PASSWORD")))
+                           wp=bool(os.environ.get("WP_APP_PASSWORD")), st=laad_status(kid),
+                           fout=request.args.get("fout"), voorstel=subdomein_voor(plan.site_titel),
+                           basis=os.environ.get("WP_URL", "").split("://")[-1].strip("/"))
 
 
 @app.get("/voorbeeld/<kid>")
@@ -80,19 +80,73 @@ def voorbeeld(kid):
     return pad.read_text(encoding="utf-8")
 
 
-@app.post("/publiceer/<kid>")
-def publiceer(kid):
-    from machine.wordpress import publiceer as wp_publiceer
+def laad_plan(kid: str) -> SitePlan:
     pad = OUTPUT / f"{kid}.plan.json"
     if not re.fullmatch(r"[\w-]+", kid) or not pad.exists():
         abort(404)
-    plan = SitePlan.model_validate_json(pad.read_text(encoding="utf-8"))
+    return SitePlan.model_validate_json(pad.read_text(encoding="utf-8"))
+
+
+def laad_status(kid: str) -> dict:
+    pad = KLANTEN / f"{kid}.status.json"
+    return json.loads(pad.read_text(encoding="utf-8")) if pad.exists() else {"status": "plan"}
+
+
+def bewaar_status(kid: str, status: dict):
+    (KLANTEN / f"{kid}.status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+@app.post("/proefsite/<kid>")
+def proefsite(kid):
+    from machine import netwerk, wordpress
+    plan = laad_plan(kid)
+    st = laad_status(kid)
+    if st.get("gepubliceerd"):
+        return redirect(url_for("resultaat", kid=kid))
     try:
-        paginas = wp_publiceer(plan)
+        if not st.get("site_id"):
+            sub = netwerk.subdomein_voor(request.form.get("subdomein") or plan.site_titel)
+            site = netwerk.maak_proefsite(plan.site_titel, sub, kid)
+            # Meteen bewaren: lukt het publiceren niet, dan kan je opnieuw proberen zonder dubbele site.
+            st = {"status": "proef", "site_id": site["id"], "url": site["url"], "subdomein": site["domein"],
+                  "gepubliceerd": False}
+            bewaar_status(kid, st)
+        wordpress.publiceer(plan, url=st["url"], status="publish")
+        st["gepubliceerd"] = True
+        bewaar_status(kid, st)
         fout = None
     except Exception as e:  # toon de fout leesbaar in de browser
-        paginas, fout = [], str(e)
-    return render_template("gepubliceerd.html", paginas=paginas, fout=fout, kid=kid)
+        fout = str(e)
+    return redirect(url_for("resultaat", kid=kid, fout=fout))
+
+
+@app.post("/verhuis/<kid>")
+def verhuis(kid):
+    from machine import netwerk
+    laad_plan(kid)
+    st = laad_status(kid)
+    if st.get("status") != "proef":
+        abort(400)
+    if request.form.get("betaald") != "ja":
+        return redirect(url_for("resultaat", kid=kid, fout="Vink eerst aan dat de klant betaald heeft."))
+    try:
+        site = netwerk.verhuis_naar_domein(st["site_id"], request.form.get("domein", ""))
+        st |= {"status": "live", "url": site["url"], "domein": site["domein"]}
+        bewaar_status(kid, st)
+        fout = None
+    except Exception as e:
+        fout = str(e)
+    return redirect(url_for("resultaat", kid=kid, fout=fout))
+
+
+@app.get("/klanten")
+def klanten():
+    rijen = []
+    for pad in sorted(OUTPUT.glob("*.plan.json"), reverse=True):
+        kid = pad.name.removesuffix(".plan.json")
+        plan = SitePlan.model_validate_json(pad.read_text(encoding="utf-8"))
+        rijen.append({"kid": kid, "naam": plan.site_titel, **laad_status(kid)})
+    return render_template("klanten.html", rijen=rijen)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 """Publiceert een SitePlan als concept-pagina's op een WordPress.org-site via de REST API.
 
 Werkt met een applicatiewachtwoord (WordPress > Gebruikers > Profiel > Applicatiewachtwoorden).
-Alles wordt als CONCEPT (draft) aangemaakt, zodat niets live gaat zonder dat je het nakijkt.
+Op een proefsite (subdomein, niet geïndexeerd) worden pagina's meteen gepubliceerd zodat de klant ze kan
+bekijken. Op een gewone site kies je status="draft" (concept).
 Plugins en thema installeren doe je (voorlopig) zelf in WordPress; het plan zegt welke.
 """
 import os
@@ -31,7 +32,7 @@ def _pagina_html(p: Pagina) -> str:
 
 
 def publiceer(plan: SitePlan, url: str | None = None, gebruiker: str | None = None,
-              wachtwoord: str | None = None) -> list[dict]:
+              wachtwoord: str | None = None, status: str = "draft") -> list[dict]:
     url = (url or os.environ["WP_URL"]).rstrip("/")
     auth = (gebruiker or os.environ["WP_USER"], wachtwoord or os.environ["WP_APP_PASSWORD"])
     api = f"{url}/wp-json/wp/v2"
@@ -43,19 +44,22 @@ def publiceer(plan: SitePlan, url: str | None = None, gebruiker: str | None = No
 
     resultaat = []
     for p in plan.paginas:
-        data = {"title": p.titel, "slug": p.slug, "status": "draft", "content": _pagina_html(p),
+        data = {"title": p.titel, "slug": p.slug, "status": status, "content": _pagina_html(p),
                 "excerpt": p.seo_beschrijving}
         r = requests.post(f"{api}/pages", auth=auth, json=data, timeout=60)
         r.raise_for_status()
         resultaat.append({"titel": p.titel, "id": r.json()["id"], "link": r.json()["link"]})
 
     for j in plan.juridisch:
-        data = {"title": j.titel, "slug": j.slug, "status": "draft",
+        data = {"title": j.titel, "slug": j.slug, "status": status,
                 "content": JURIDISCH_SJABLOON.format(bedrijf=plan.site_titel, waarom=j.waarom)}
         r = requests.post(f"{api}/pages", auth=auth, json=data, timeout=60)
         r.raise_for_status()
         resultaat.append({"titel": j.titel, "id": r.json()["id"], "link": r.json()["link"]})
 
-    requests.post(f"{api}/settings", auth=auth, timeout=30,
-                  json={"title": plan.site_titel, "description": plan.slogan})
+    instellingen = {"title": plan.site_titel, "description": plan.slogan}
+    home = next((r for r, p in zip(resultaat, plan.paginas) if p.slug == "home"), None)
+    if home and status == "publish":
+        instellingen |= {"show_on_front": "page", "page_on_front": home["id"]}
+    requests.post(f"{api}/settings", auth=auth, json=instellingen, timeout=30)
     return resultaat

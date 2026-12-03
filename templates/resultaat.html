@@ -11,6 +11,28 @@
 <div class="kaart"><h3>Plugins</h3><ul>{% for x in plan.plugins %}<li><strong>{{ x.naam }}</strong>: {{ x.reden }}</li>{% endfor %}</ul>
 <p><strong>Webshop:</strong> {{ "ja (WooCommerce)" if plan.webshop else "nee" }} · <strong>Domeinnaam:</strong> {{ plan.domeinnaam_advies }}</p></div>
 <div class="kaart"><h3>Nog na te vragen</h3><ul>{% for v in plan.open_vragen %}<li>{{ v }}</li>{% else %}<li>Niets</li>{% endfor %}</ul></div>
-{% if wp %}<form method="post" action="{{ url_for('publiceer', kid=kid) }}"><button>Zet als concept op WordPress</button></form>
-{% else %}<p class="melding">Publiceren naar WordPress kan zodra WP_URL, WP_USER en WP_APP_PASSWORD in het .env-bestand staan.</p>{% endif %}
-<p><a href="{{ url_for('intake') }}">Nieuwe intake</a></p>{% endblock %}
+{% if fout %}<div class="melding fout">{{ fout }}</div>{% endif %}
+<div class="kaart"><h3>Stap 1: proefsite op een subdomein</h3>
+{% if st.status == "plan" %}
+  {% if wp %}<form method="post" action="{{ url_for('proefsite', kid=kid) }}" onsubmit="this.querySelector('button').disabled=true">
+  <p>De klant krijgt een voorbeeldsite op <strong><span id="sd">{{ voorstel }}</span>.{{ basis }}</strong>. Zoekmachines zien ze niet.</p>
+  <label class="v" for="subdomein">Subdomein</label><input type="text" id="subdomein" name="subdomein" value="{{ voorstel }}" oninput="document.getElementById('sd').textContent=this.value">
+  <p><button>Maak proefsite</button></p></form>
+  {% else %}<p class="melding">Vul eerst WP_URL, WP_USER en WP_APP_PASSWORD in (zie de handleiding SETUP-VIMEXX.md).</p>{% endif %}
+{% elif st.status == "proef" and not st.gepubliceerd %}<p class="melding fout">De proefsite {{ st.subdomein }} is aangemaakt, maar de pagina's staan er nog niet op.</p>
+  <form method="post" action="{{ url_for('proefsite', kid=kid) }}"><button>Pagina's opnieuw proberen</button></form>
+{% else %}<p class="melding ok">Proefsite staat klaar{% if st.subdomein %} op <strong>{{ st.subdomein }}</strong>{% endif %}. {% if st.status == "proef" %}<a href="{{ st.url }}" target="_blank">Bekijk de proefsite</a>{% endif %}</p>{% endif %}
+</div>
+<div class="kaart"><h3>Stap 2: na betaling verhuizen naar een eigen domein</h3>
+{% if st.status == "proef" %}
+<ol><li>Laat de domeinnaam registreren (of verhuizen) en zet de A-record naar het IP-adres van je Vimexx-hosting.</li>
+<li>Voeg het domein in Vimexx toe als extra domein (alias) op het hosting-pakket van het netwerk en vraag er een SSL-certificaat voor aan.</li>
+<li>Vul het domein hieronder in.</li></ol>
+<form method="post" action="{{ url_for('verhuis', kid=kid) }}" onsubmit="this.querySelector('button').disabled=true">
+<label class="v" for="domein">Eigen domein van de klant</label><input type="text" id="domein" name="domein" placeholder="bv. bakkerijdezonnebloem.be" required>
+<label class="opt"><input type="checkbox" name="betaald" value="ja" required> De klant heeft betaald</label>
+<p><button>Verhuis naar eigen domein</button></p></form>
+{% elif st.status == "live" %}<p class="melding ok">Live op <a href="{{ st.url }}" target="_blank">{{ st.domein }}</a>.</p>
+{% else %}<p>Eerst een proefsite maken.</p>{% endif %}
+</div>
+<p><a href="{{ url_for('intake') }}">Nieuwe intake</a> · <a href="{{ url_for('klanten') }}">Alle klanten</a></p>{% endblock %}

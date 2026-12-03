@@ -1,0 +1,11 @@
+{% extends "basis.html" %}{% block inhoud %}
+<h1>Klanten</h1><p class="sub">Overzicht van alle sites van de Website Machine.</p>
+<div class="kaart"><table style="width:100%;border-collapse:collapse">
+<tr style="text-align:left"><th>Klant</th><th>Status</th><th>Adres</th></tr>
+{% for r in rijen %}<tr style="border-top:1px solid #eee">
+<td><a href="{{ url_for('resultaat', kid=r.kid) }}">{{ r.naam }}</a></td>
+<td>{{ {"plan": "Plan klaar", "proef": "Proefsite (wacht op betaling)", "live": "Live op eigen domein"}[r.status] }}</td>
+<td>{% if r.url %}<a href="{{ r.url }}" target="_blank">{{ r.domein or r.subdomein }}</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="3">Nog geen klanten.</td></tr>{% endfor %}
+</table></div>
+<p><a class="knop" href="{{ url_for('intake') }}">Nieuwe intake</a></p>{% endblock %}
