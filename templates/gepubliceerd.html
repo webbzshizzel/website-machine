@@ -1,0 +1,5 @@
+{% extends "basis.html" %}{% block inhoud %}
+{% if fout %}<div class="melding fout">{{ fout }}</div>
+{% else %}<div class="melding ok">Klaar! Deze pagina's staan als <strong>concept</strong> in WordPress. Kijk ze na en zet ze daar zelf live.</div>
+<ul>{% for p in paginas %}<li>{{ p.titel }} (id {{ p.id }})</li>{% endfor %}</ul>{% endif %}
+<p><a href="{{ url_for('resultaat', kid=kid) }}">Terug naar het plan</a></p>{% endblock %}

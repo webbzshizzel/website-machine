@@ -1,0 +1,18 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Machine</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f5f6f8;color:#1f2430;margin:0;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px}
+h1{margin:0 0 4px} .sub{color:#666;margin-bottom:24px}
+fieldset{background:#fff;border:1px solid #e2e4e8;border-radius:12px;padding:20px;margin:0 0 20px}
+legend{font-weight:700;padding:0 8px;font-size:1.1rem}
+label.v{display:block;font-weight:600;margin:16px 0 6px} label.v .req{color:#c0392b}
+input[type=text],textarea,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfd3da;border-radius:8px;font:inherit}
+textarea{min-height:80px} .opt{display:inline-block;margin:4px 14px 4px 0;font-weight:400}
+button,.knop{background:#2f5bea;color:#fff;border:0;padding:12px 22px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.melding{background:#fff8e1;border:1px solid #f0d36b;padding:10px 14px;border-radius:8px;margin-bottom:20px}
+.ok{background:#e8f6ee;border-color:#7cc59a} .fout{background:#fdecea;border-color:#e57368}
+.kaart{background:#fff;border:1px solid #e2e4e8;border-radius:12px;padding:20px;margin-bottom:16px}
+.kleur{display:inline-block;width:22px;height:22px;border-radius:4px;vertical-align:middle;border:1px solid #ccc;margin-right:6px}
+#bezig{display:none}
+</style></head><body><div class="wrap">{% block inhoud %}{% endblock %}</div></body></html>

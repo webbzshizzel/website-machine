@@ -1,0 +1,16 @@
+{% extends "basis.html" %}{% block inhoud %}
+<h1>{{ plan.site_titel }}</h1><p class="sub">{{ plan.slogan }}</p>
+{% if modus == "demo" %}<div class="melding">Gemaakt in demo-modus (zonder AI).</div>{% endif %}
+<p><a class="knop" href="{{ url_for('voorbeeld', kid=kid) }}" target="_blank">Bekijk het voorbeeld van de site</a></p>
+<div class="kaart"><h3>Huisstijl</h3>
+<p><span class="kleur" style="background:{{ plan.huisstijl.primaire_kleur }}"></span>{{ plan.huisstijl.primaire_kleur }}
+<span class="kleur" style="background:{{ plan.huisstijl.accent_kleur }}"></span>{{ plan.huisstijl.accent_kleur }}
+· {{ plan.huisstijl.lettertype_titels }} / {{ plan.huisstijl.lettertype_tekst }} · thema {{ plan.thema }}</p></div>
+<div class="kaart"><h3>Pagina's</h3><ul>{% for p in plan.paginas %}<li><strong>{{ p.titel }}</strong> (/{{ p.slug }}): {{ p.secties|length }} secties</li>{% endfor %}</ul></div>
+<div class="kaart"><h3>Legal hub</h3><ul>{% for j in plan.juridisch %}<li><strong>{{ j.titel }}</strong>: {{ j.waarom }}</li>{% endfor %}</ul></div>
+<div class="kaart"><h3>Plugins</h3><ul>{% for x in plan.plugins %}<li><strong>{{ x.naam }}</strong>: {{ x.reden }}</li>{% endfor %}</ul>
+<p><strong>Webshop:</strong> {{ "ja (WooCommerce)" if plan.webshop else "nee" }} · <strong>Domeinnaam:</strong> {{ plan.domeinnaam_advies }}</p></div>
+<div class="kaart"><h3>Nog na te vragen</h3><ul>{% for v in plan.open_vragen %}<li>{{ v }}</li>{% else %}<li>Niets</li>{% endfor %}</ul></div>
+{% if wp %}<form method="post" action="{{ url_for('publiceer', kid=kid) }}"><button>Zet als concept op WordPress</button></form>
+{% else %}<p class="melding">Publiceren naar WordPress kan zodra WP_URL, WP_USER en WP_APP_PASSWORD in het .env-bestand staan.</p>{% endif %}
+<p><a href="{{ url_for('intake') }}">Nieuwe intake</a></p>{% endblock %}

@@ -1,0 +1,107 @@
+# Intakevragenlijst van de Website Machine.
+# Je kunt hier vragen toevoegen of aanpassen zonder code te wijzigen.
+# type: tekst | lang | keuze | meerkeuze | janee
+# verplicht: true = moet ingevuld worden
+
+secties:
+  - titel: Over je bedrijf
+    vragen:
+      - id: bedrijfsnaam
+        vraag: Wat is de naam van je bedrijf?
+        type: tekst
+        verplicht: true
+      - id: sector
+        vraag: In welke sector werk je?
+        type: keuze
+        opties: [Horeca, Bouw & renovatie, Gezondheid & welzijn, Kapper & beauty, Advies & consultancy, Retail / winkel, Creatief, Andere]
+        verplicht: true
+      - id: omschrijving
+        vraag: Beschrijf in een paar zinnen wat je doet.
+        type: lang
+        verplicht: true
+      - id: regio
+        vraag: In welke stad of regio ben je actief?
+        type: tekst
+      - id: uniek
+        vraag: Waarom kiezen klanten voor jou en niet voor een concurrent?
+        type: lang
+
+  - titel: Je klanten
+    vragen:
+      - id: doelgroep
+        vraag: Wie is je ideale klant?
+        type: lang
+        verplicht: true
+      - id: diensten
+        vraag: Welke diensten of producten bied je aan? (één per lijn)
+        type: lang
+        verplicht: true
+      - id: actie
+        vraag: Wat moet een bezoeker vooral doen op je website?
+        type: keuze
+        opties: [Bellen of mailen, Afspraak boeken, Offerte aanvragen, Iets kopen, Langskomen in de zaak]
+        verplicht: true
+
+  - titel: Uitstraling
+    vragen:
+      - id: stijl
+        vraag: Welke stijl past bij jou?
+        type: keuze
+        opties: [Strak en modern, Warm en persoonlijk, Speels en kleurrijk, Luxe en elegant, Stoer en robuust]
+        verplicht: true
+      - id: kleuren
+        vraag: Heb je huisstijlkleuren? (bv. donkerblauw en oranje, of een kleurcode)
+        type: tekst
+      - id: voorbeeldsites
+        vraag: Zijn er websites die je mooi vindt? (links)
+        type: lang
+
+  - titel: Inhoud van de website
+    vragen:
+      - id: paginas
+        vraag: Welke pagina's wil je zeker?
+        type: meerkeuze
+        opties: [Home, Over ons, Diensten, Portfolio / realisaties, Prijzen, Blog / nieuws, Veelgestelde vragen, Contact]
+        verplicht: true
+      - id: webshop
+        vraag: Wil je online producten verkopen (webshop)?
+        type: janee
+      - id: aantal_producten
+        vraag: Zo ja, ongeveer hoeveel producten?
+        type: keuze
+        opties: [Minder dan 20, 20 tot 100, Meer dan 100]
+      - id: talen
+        vraag: In welke talen moet de site?
+        type: meerkeuze
+        opties: [Nederlands, Frans, Engels, Duits]
+        verplicht: true
+
+  - titel: Praktisch en juridisch
+    vragen:
+      - id: domeinnaam
+        vraag: Heb je al een domeinnaam? Zo ja, welke? Zo nee, welke wil je?
+        type: tekst
+      - id: email
+        vraag: Op welk e-mailadres wil je berichten van de site ontvangen?
+        type: tekst
+        verplicht: true
+      - id: telefoon
+        vraag: Telefoonnummer op de site?
+        type: tekst
+      - id: adres
+        vraag: Adres van je zaak (als klanten mogen langskomen)
+        type: tekst
+      - id: ondernemingsnummer
+        vraag: Ondernemingsnummer (KBO) / btw-nummer
+        type: tekst
+        verplicht: true
+      - id: rechtsvorm
+        vraag: Rechtsvorm
+        type: keuze
+        opties: [Eenmanszaak, BV, NV, VZW, CommV, Andere]
+      - id: nieuwsbrief
+        vraag: Wil je een nieuwsbrief-inschrijving op de site?
+        type: janee
+      - id: analytics
+        vraag: Wil je bezoekers meten (bv. Google Analytics)?
+        type: janee

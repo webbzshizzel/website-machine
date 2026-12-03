@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+data/klanten/*.json
+output/*
+!output/.gitkeep
+!data/klanten/.gitkeep

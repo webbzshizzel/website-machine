@@ -1,0 +1,16 @@
+{% extends "basis.html" %}{% block inhoud %}
+<h1>Website Machine</h1><p class="sub">Beantwoord de vragen; de agent maakt er een website-plan van.</p>
+{% if not claude %}<div class="melding">Demo-modus: er is geen Claude API-sleutel ingesteld, dus je krijgt een eenvoudig sjabloon in plaats van uitgeschreven AI-teksten.</div>{% endif %}
+<form method="post" onsubmit="document.getElementById('bezig').style.display='block'">
+{% for s in vragen.secties %}<fieldset><legend>{{ s.titel }}</legend>
+{% for v in s.vragen %}
+<label class="v" for="{{ v.id }}">{{ v.vraag }}{% if v.verplicht %} <span class="req">*</span>{% endif %}</label>
+{% if v.type == "tekst" %}<input type="text" id="{{ v.id }}" name="{{ v.id }}" {% if v.verplicht %}required{% endif %}>
+{% elif v.type == "lang" %}<textarea id="{{ v.id }}" name="{{ v.id }}" {% if v.verplicht %}required{% endif %}></textarea>
+{% elif v.type == "keuze" %}<select id="{{ v.id }}" name="{{ v.id }}" {% if v.verplicht %}required{% endif %}><option value="">Kies…</option>{% for o in v.opties %}<option>{{ o }}</option>{% endfor %}</select>
+{% elif v.type == "meerkeuze" %}{% for o in v.opties %}<label class="opt"><input type="checkbox" name="{{ v.id }}" value="{{ o }}"> {{ o }}</label>{% endfor %}
+{% elif v.type == "janee" %}<label class="opt"><input type="radio" name="{{ v.id }}" value="ja"> Ja</label><label class="opt"><input type="radio" name="{{ v.id }}" value="nee" checked> Nee</label>
+{% endif %}{% endfor %}</fieldset>{% endfor %}
+<button type="submit">Maak mijn website-plan</button>
+<p id="bezig" class="melding">Even geduld, de agent is bezig (dit kan 1 tot 3 minuten duren)…</p>
+</form>{% endblock %}
