@@ -6,3 +6,5 @@ output/*
 !output/.gitkeep
 !data/klanten/.gitkeep
 data/betalingen/
+data/klanten/*/
+data/cache/

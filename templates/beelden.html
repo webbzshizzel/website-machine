@@ -1,0 +1,58 @@
+{% extends "basis.html" %}{% block inhoud %}
+<h1>Afbeeldingen voor {{ plan.site_titel }}</h1>
+<p><a href="{{ url_for('resultaat', kid=kid) }}">Terug naar het overzicht</a> · <a href="{{ url_for('voorbeeld', kid=kid) }}" target="_blank">Bekijk het voorbeeld</a></p>
+<p class="sub">Kies op drie manieren: je eigen foto's, gratis stockfoto's of een beeld gemaakt met AI. Het eerste beeld komt groot bovenaan de homepagina, de andere in een galerij.</p>
+{% if fout %}<div class="melding fout">{{ fout }}</div>{% endif %}
+{% if melding %}<div class="melding ok">{{ melding }}</div>{% endif %}
+{% for m in meldingen %}<div class="melding fout">{{ m }}</div>{% endfor %}
+
+<div class="kaart"><h3>Gekozen ({{ bd.beelden|length }})</h3>
+{% if bd.beelden %}<div class="raster">
+{% for b in bd.beelden %}<div class="beeld">
+  <img src="{{ src(b) }}" alt="{{ b.alt }}" loading="lazy">
+  <p>{% if loop.first %}<strong>Groot bovenaan</strong> · {% endif %}{% if b.bron == "upload" %}Eigen foto: {{ b.oorspronkelijke_naam }}{% else %}{{ credit(b)|safe }}{% endif %}
+  {% if b.stub %}<br><em>Testbeeld: met een OpenAI-sleutel wordt dit een echt AI-beeld.</em>{% endif %}
+  {% if b.wp_media_id %}<br><small>In de mediabibliotheek (#{{ b.wp_media_id }})</small>{% elif b.hotlink %}<br><small>Unsplash: wordt via hun eigen link getoond, niet geüpload</small>{% endif %}</p>
+  {% if not loop.first %}<form method="post" action="{{ url_for('beeld_actie', kid=kid, bid=b.id, actie='eerst') }}" style="display:inline"><button class="klein">Zet bovenaan</button></form>{% endif %}
+  <form method="post" action="{{ url_for('beeld_actie', kid=kid, bid=b.id, actie='weg') }}" style="display:inline"><button class="klein grijs">Weghalen</button></form>
+</div>{% endfor %}</div>
+{% else %}<p>Nog geen afbeeldingen gekozen.</p>{% endif %}
+{% if st.url and bd.beelden %}<form method="post" action="{{ url_for('beelden_naar_wp', kid=kid) }}"><button>Nieuwe beelden naar de mediabibliotheek van de proefsite</button></form>{% endif %}
+</div>
+
+<div class="kaart"><h3>1. Je eigen foto's</h3>
+<form method="post" action="{{ url_for('beelden_upload', kid=kid) }}" enctype="multipart/form-data">
+{% set v = None %}{% include "_upload.html" %}
+<p><button>Opladen</button></p></form></div>
+
+<div class="kaart"><h3>2. Gratis stockfoto's</h3>
+{% if not bronnen %}<p class="melding">Nog geen sleutel voor Pixabay, Pexels of Unsplash ingesteld. Zet minstens één sleutel in <code>.env</code> (zie AFBEELDINGEN.md).</p>
+{% else %}
+<p class="sub">We tonen enkel foto's van {% for b in bronnen %}{{ namen[b] }}{{ ", " if not loop.last }}{% endfor %} die je gratis en zonder naamsvermelding commercieel mag gebruiken. Foto's waarop volgens de beschrijving mensen of merken staan, laten we weg (daarvoor heeft niemand toestemming gegeven). Gebruik een stockfoto nooit als logo.</p>
+<form method="post" action="{{ url_for('beelden_zoek', kid=kid) }}" style="display:flex;gap:8px">
+<input type="text" name="term" placeholder="Zoek zelf, bv. brood, keuken, bloemen" aria-label="Zoekterm"><button>Zoek</button></form>
+{% if bd.zoektermen %}<p class="sub">Gezocht op: {{ bd.zoektermen|join(", ") }}</p>{% endif %}
+<div class="raster">
+{% for k in bd.suggesties or [] %}<div class="beeld">
+  <img src="{{ k.voorbeeld }}" alt="{{ k.alt }}" loading="lazy" referrerpolicy="no-referrer">
+  <p>{{ k.auteur }} · {{ namen[k.bron] }}{% if k.bron_url %} · <a href="{{ k.bron_url }}" target="_blank" rel="noopener nofollow">bekijk</a>{% endif %}</p>
+  {% if (k.bron, k.bron_id) in gekozen %}<p><strong>Gekozen</strong></p>
+  {% else %}<form method="post" action="{{ url_for('beelden_kies', kid=kid) }}"><input type="hidden" name="bron" value="{{ k.bron }}"><input type="hidden" name="bron_id" value="{{ k.bron_id }}"><button class="klein">Kies</button></form>{% endif %}
+</div>{% else %}<p>Geen voorstellen gevonden. Probeer een andere zoekterm.</p>{% endfor %}</div>
+<p class="sub">Foto's van {% for b in bronnen %}<a href="https://{{ b }}.com" target="_blank" rel="noopener">{{ namen[b] }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
+{% endif %}</div>
+
+<div class="kaart"><h3>3. Een beeld gemaakt met AI</h3>
+{% if not openai %}<p class="melding">Testmodus: er is nog geen OPENAI_API_KEY ingesteld, je krijgt een testbeeld.</p>{% endif %}
+<form method="post" action="{{ url_for('beelden_ai', kid=kid) }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Bezig (tot 1 minuut)…'">
+<label class="v" for="wens">Wat moet er op het beeld staan?</label>
+<textarea id="wens" name="wens" required minlength="5" placeholder="bv. verse broden op een houten toonbank, ochtendlicht">{{ ai_wens }}</textarea>
+<p class="sub">We vragen het beeld zonder tekst, logo's en herkenbare personen. AI-beelden zijn nooit helemaal uniek: iemand anders kan een gelijkaardig beeld krijgen.</p>
+<p><button>Maak beeld</button></p></form></div>
+<style>
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.beeld img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;display:block;background:#eee}
+.beeld p{font-size:.85rem;margin:6px 0}
+button.klein{padding:6px 12px;font-size:.85rem} button.grijs{background:#777}
+</style>
+{% endblock %}

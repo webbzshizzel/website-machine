@@ -1,0 +1,25 @@
+{# Eigen afbeeldingen opladen + verplichte rechtenverklaring. Veldnaam: v.id (intake) of "bestanden". #}
+{% set veld = v.id if v is defined and v else "bestanden" %}
+<input type="file" id="{{ veld }}" name="{{ veld }}" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple
+  onchange="s2gUpload(this)">
+<p id="{{ veld }}-te-groot" class="melding fout" style="display:none;margin-top:8px"></p>
+<p class="sub" style="margin:6px 0 0">JPG, PNG of WebP, maximaal {{ max_mb }} MB per foto en {{ max_aantal }} foto's. Gebruik geen logo's of foto's van internet waarvan je de rechten niet hebt.</p>
+<div id="{{ veld }}-verklaring" class="melding" style="display:none;margin-top:10px">
+  <strong>Rechtenverklaring</strong>
+  <p style="margin:6px 0">{{ verklaring }}</p>
+  <label class="opt"><input type="checkbox" name="verklaring" value="ja"> Ik heb dit gelezen en ga akkoord</label>
+  <label class="v" for="{{ veld }}-naam">Je volledige naam (geldt als handtekening)</label>
+  <input type="text" id="{{ veld }}-naam" name="verklaring_naam" minlength="3" autocomplete="name">
+  <p class="sub" style="margin:6px 0 0">We bewaren deze verklaring met je naam, het tijdstip, de bestandsnamen en een vingerafdruk van elk bestand als bewijs.</p>
+</div>
+<script>
+function s2gUpload(inp){
+  const vak=document.getElementById(inp.id+'-verklaring'), aan=inp.files.length>0;
+  vak.style.display=aan?'block':'none';
+  vak.querySelectorAll('input').forEach(i=>i.required=aan);
+  const te=[...inp.files].filter(f=>f.size>{{ max_mb }}*1048576).map(f=>f.name);
+  const fout=document.getElementById(inp.id+'-te-groot');
+  fout.style.display=te.length?'block':'none';
+  if(te.length){fout.textContent='Te groot (max. {{ max_mb }} MB), kies ze opnieuw zonder: '+te.join(', ');inp.value='';s2gUpload(inp)}
+}
+</script>

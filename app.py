@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, url_for
 
-from machine import betaling, domeinen
+from machine import afbeeldingen, betaling, domeinen
 from machine.agent import heeft_claude_toegang, maak_siteplan
 from machine.registrar import kies_registrar
 from machine.siteplan import SitePlan
@@ -32,6 +32,8 @@ def laad_env():
 
 laad_env()
 app = Flask(__name__)
+# Uploads: max. 20 foto's van 10 MB (zie machine/afbeeldingen.py), plus wat ruimte voor de rest van het formulier.
+app.config["MAX_CONTENT_LENGTH"] = afbeeldingen.MAX_BESTANDEN * afbeeldingen.MAX_BYTES + 5 * 1024 * 1024
 app.jinja_env.globals["STATUS"] = {
     "plan": "Plan klaar", "proef": "Proefsite (wacht op betaling)", "verlopen": "Proefperiode verlopen (offline)",
     "betaald": "Betaald, nog te verhuizen", "live": "Live op eigen domein (in netwerk)",
@@ -47,16 +49,35 @@ def klant_id(naam: str) -> str:
 
 
 @app.get("/")
-def intake():
-    return render_template("intake.html", vragen=VRAGEN, claude=heeft_claude_toegang())
+def intake(fout=None):
+    return render_template("intake.html", vragen=VRAGEN, claude=heeft_claude_toegang(), fout=fout,
+                           verklaring=afbeeldingen.VERKLARING_TEKST, max_mb=afbeeldingen.MAX_BYTES // 1048576,
+                           max_aantal=afbeeldingen.MAX_BESTANDEN)
+
+
+def gekozen_bestanden(veld: str) -> list:
+    return [f for f in request.files.getlist(veld) if f and f.filename]
+
+
+def verklaring_ok() -> bool:
+    return request.form.get("verklaring") == "ja" and len(request.form.get("verklaring_naam", "").strip()) >= 3
 
 
 @app.post("/")
 def verwerk():
+    upload_vragen = [v["id"] for s in VRAGEN["secties"] for v in s["vragen"] if v["type"] == "upload"]
+    bestanden = [f for veld in upload_vragen for f in gekozen_bestanden(veld)]
+    if bestanden and not verklaring_ok():
+        return intake(fout="Je hebt afbeeldingen gekozen. Vink de verklaring aan en vul je naam in, "
+                           "of laat de afbeeldingen weg."), 400
+    if len(bestanden) > afbeeldingen.MAX_BESTANDEN:
+        return intake(fout=f"Maximaal {afbeeldingen.MAX_BESTANDEN} afbeeldingen."), 400
     antwoorden = {}
     for sectie in VRAGEN["secties"]:
         for v in sectie["vragen"]:
-            if v["type"] == "meerkeuze":
+            if v["type"] == "upload":
+                antwoorden[v["id"]] = [afbeeldingen.veilige_naam(f.filename) for f in gekozen_bestanden(v["id"])]
+            elif v["type"] == "meerkeuze":
                 antwoorden[v["id"]] = request.form.getlist(v["id"])
             elif v["type"] == "janee":
                 antwoorden[v["id"]] = request.form.get(v["id"]) == "ja"
@@ -64,6 +85,8 @@ def verwerk():
                 antwoorden[v["id"]] = request.form.get(v["id"], "").strip()
     kid = klant_id(antwoorden.get("bedrijfsnaam", ""))
     (KLANTEN / f"{kid}.json").write_text(json.dumps(antwoorden, ensure_ascii=False, indent=2), encoding="utf-8")
+    if bestanden:
+        bewaar_uploads(kid, bestanden)
 
     # Gewenste domeinnaam uit de intake meteen nakijken en onthouden.
     if antwoorden.get("domeinnaam"):
@@ -93,7 +116,8 @@ def resultaat(kid):
                                                                   antwoorden.get("regio", "")),
                            eigen_domein=bool(antwoorden.get("domein_al_van_mij")),
                            prijs=betaling.prijs(plan.webshop), testbetaling=betaling.testmodus(),
-                           basis=os.environ.get("WP_URL", "").split("://")[-1].strip("/"))
+                           basis=os.environ.get("WP_URL", "").split("://")[-1].strip("/"),
+                           aantal_beelden=len(laad_beelden(kid)["beelden"]))
 
 
 def wp_ingesteld() -> bool:
@@ -123,10 +147,8 @@ def terug(kid, fout=None, melding=None):
 
 @app.get("/voorbeeld/<kid>")
 def voorbeeld(kid):
-    pad = OUTPUT / f"{kid}.html"
-    if not re.fullmatch(r"[\w-]+", kid) or not pad.exists():
-        abort(404)
-    return pad.read_text(encoding="utf-8")
+    plan = laad_plan(kid)
+    return render_voorbeeld(plan, laad_beelden(kid)["beelden"], beeld_src=lambda b: beeld_url(kid, b))
 
 
 def laad_plan(kid: str) -> SitePlan:
@@ -160,7 +182,11 @@ def proefsite(kid):
             st |= {"status": "proef", "site_id": site["id"], "url": site["url"], "subdomein": site["domein"],
                    "vervalt_op": site.get("vervalt_op"), "gepubliceerd": False}
             bewaar_status(kid, st)
-        wordpress.publiceer(plan, url=st["url"], status="publish")
+        bd = laad_beelden(kid)
+        try:
+            wordpress.publiceer(plan, url=st["url"], status="publish", beelden=bd["beelden"], beeldmap=beeldmap(kid))
+        finally:
+            bewaar_beelden(kid, bd)   # media-id's onthouden, ook als iets halverwege misloopt
         st["gepubliceerd"] = True
         bewaar_status(kid, st)
         fout = None
@@ -184,6 +210,189 @@ def verhuis(kid):
     except Exception as e:
         fout = str(e)
     return redirect(url_for("resultaat", kid=kid, fout=fout))
+
+
+# ---------------------------------------------------------------- afbeeldingen
+
+def beeldmap(kid: str) -> Path:
+    if not re.fullmatch(r"[\w-]+", kid):
+        abort(404)
+    return KLANTEN / kid / "beelden"
+
+
+def laad_beelden(kid: str) -> dict:
+    """Alles over de afbeeldingen van een klant: gekozen beelden, getekende verklaringen, laatste suggesties."""
+    pad = KLANTEN / f"{kid}.beelden.json"
+    leeg = {"beelden": [], "verklaringen": [], "suggesties": None, "zoektermen": [], "meldingen": []}
+    return leeg | (json.loads(pad.read_text(encoding="utf-8")) if pad.exists() else {})
+
+
+def bewaar_beelden(kid: str, bd: dict):
+    (KLANTEN / f"{kid}.beelden.json").write_text(json.dumps(bd, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def beeld_url(kid: str, b: dict) -> str:
+    return b["url"] if b.get("hotlink") else url_for("beeld_bestand", kid=kid, bestand=b["bestand"])
+
+
+def bewaar_uploads(kid: str, bestanden: list) -> list[str]:
+    """Controleert en bewaart uploads, met de getekende verklaring als bewijs. Geeft de fouten terug."""
+    bd = laad_beelden(kid)
+    goed, fouten = [], []
+    for f in bestanden:
+        try:
+            goed.append(afbeeldingen.controleer_en_bewaar(f.read(afbeeldingen.MAX_BYTES + 1), f.filename, beeldmap(kid)))
+        except afbeeldingen.BeeldFout as e:
+            fouten.append(str(e))
+    if goed:
+        v = afbeeldingen.maak_verklaring(request.form.get("verklaring_naam", ""), goed, request.remote_addr,
+                                         request.headers.get("User-Agent"))
+        bd["verklaringen"].append(v)
+        bd["beelden"] += [afbeeldingen.upload_record(info, v["id"]) for info in goed]
+    bd["meldingen"] = fouten
+    bewaar_beelden(kid, bd)
+    return fouten
+
+
+@app.get("/beelden/<kid>")
+def beelden(kid):
+    plan = laad_plan(kid)
+    antwoorden = laad_antwoorden(kid)
+    bd = laad_beelden(kid)
+    # De eerste keer meteen stockfoto's voorstellen op basis van de intake.
+    if bd["suggesties"] is None and afbeeldingen.actieve_bronnen():
+        bd["zoektermen"] = afbeeldingen.zoektermen(antwoorden)
+        bd["suggesties"], fouten = afbeeldingen.zoek_stock(bd["zoektermen"], KLANTEN.parent / "cache" / "stock")
+        bd["meldingen"] = fouten
+        bewaar_beelden(kid, bd)
+    meldingen, bd["meldingen"] = bd["meldingen"], []
+    if meldingen:
+        bewaar_beelden(kid, bd)
+    gekozen = {(b["bron"], b.get("bron_id")) for b in bd["beelden"]}
+    return render_template("beelden.html", plan=plan, kid=kid, bd=bd, gekozen=gekozen, meldingen=meldingen,
+                           bronnen=afbeeldingen.actieve_bronnen(), namen=afbeeldingen.NAMEN,
+                           openai=bool(os.environ.get("OPENAI_API_KEY")), credit=afbeeldingen.credit_html,
+                           src=lambda b: beeld_url(kid, b), verklaring=afbeeldingen.VERKLARING_TEKST,
+                           ai_wens=antwoorden.get("beelden_ai_wens", ""), st=laad_status(kid),
+                           max_mb=afbeeldingen.MAX_BYTES // 1048576, max_aantal=afbeeldingen.MAX_BESTANDEN,
+                           fout=request.args.get("fout"), melding=request.args.get("melding"))
+
+
+def naar_beelden(kid, fout=None, melding=None):
+    return redirect(url_for("beelden", kid=kid, fout=fout, melding=melding))
+
+
+@app.post("/beelden/<kid>/upload")
+def beelden_upload(kid):
+    laad_plan(kid)
+    bestanden = gekozen_bestanden("bestanden")
+    if not bestanden:
+        return naar_beelden(kid, fout="Kies eerst een of meer afbeeldingen.")
+    if not verklaring_ok():
+        return naar_beelden(kid, fout="Vink de verklaring aan en vul je naam in.")
+    if len(bestanden) + len(laad_beelden(kid)["beelden"]) > afbeeldingen.MAX_BESTANDEN * 2:
+        return naar_beelden(kid, fout="Te veel afbeeldingen voor één site.")
+    fouten = bewaar_uploads(kid, bestanden)
+    n = len(bestanden) - len(fouten)
+    return naar_beelden(kid, melding=f"{n} afbeelding{'en' if n != 1 else ''} toegevoegd." if n else None)
+
+
+@app.post("/beelden/<kid>/zoek")
+def beelden_zoek(kid):
+    laad_plan(kid)
+    bd = laad_beelden(kid)
+    bd["zoektermen"] = afbeeldingen.zoektermen(laad_antwoorden(kid), request.form.get("term", ""))
+    if request.form.get("term", "").strip():
+        bd["zoektermen"] = bd["zoektermen"][:1]
+    bd["suggesties"], bd["meldingen"] = afbeeldingen.zoek_stock(bd["zoektermen"], KLANTEN.parent / "cache" / "stock")
+    bewaar_beelden(kid, bd)
+    return naar_beelden(kid)
+
+
+@app.post("/beelden/<kid>/kies")
+def beelden_kies(kid):
+    laad_plan(kid)
+    bd = laad_beelden(kid)
+    # Enkel iets uit de eigen suggestielijst: zo kan niemand ons een willekeurige URL laten downloaden.
+    k = next((k for k in bd["suggesties"] or [] if k["bron"] == request.form.get("bron")
+              and k["bron_id"] == request.form.get("bron_id")), None)
+    if not k:
+        return naar_beelden(kid, fout="Die foto staat niet (meer) in de voorstellen. Zoek opnieuw.")
+    if any((b["bron"], b.get("bron_id")) == (k["bron"], k["bron_id"]) for b in bd["beelden"]):
+        return naar_beelden(kid, melding="Die foto had je al gekozen.")
+    try:
+        bd["beelden"].append(afbeeldingen.kies_stock(k, beeldmap(kid)))
+    except Exception as e:
+        return naar_beelden(kid, fout=f"Ophalen lukte niet: {e}")
+    bewaar_beelden(kid, bd)
+    return naar_beelden(kid, melding=f"Foto van {k['auteur']} ({afbeeldingen.NAMEN[k['bron']]}) toegevoegd.")
+
+
+@app.post("/beelden/<kid>/ai")
+def beelden_ai(kid):
+    laad_plan(kid)
+    wens = request.form.get("wens", "").strip()
+    if len(wens) < 5:
+        return naar_beelden(kid, fout="Beschrijf wat er op het beeld moet staan.")
+    bd = laad_beelden(kid)
+    if sum(b["bron"] == "ai" for b in bd["beelden"]) >= 10:
+        return naar_beelden(kid, fout="Maximaal 10 AI-beelden per site.")
+    prompt = afbeeldingen.ai_prompt(laad_antwoorden(kid), wens)
+    try:
+        bd["beelden"].append(afbeeldingen.genereer_ai(prompt, beeldmap(kid), kid))
+    except Exception as e:
+        return naar_beelden(kid, fout=str(e))
+    bewaar_beelden(kid, bd)
+    return naar_beelden(kid, melding="AI-beeld gemaakt." if os.environ.get("OPENAI_API_KEY")
+                        else "Testbeeld gemaakt (er is nog geen OPENAI_API_KEY ingesteld).")
+
+
+@app.post("/beelden/<kid>/<bid>/<actie>")
+def beeld_actie(kid, bid, actie):
+    """actie: weg (uit de site halen; het bestand en het bewijs blijven bewaard) of eerst (wordt het grote beeld)."""
+    laad_plan(kid)
+    bd = laad_beelden(kid)
+    b = next((b for b in bd["beelden"] if b["id"] == bid), None)
+    if not b or actie not in ("weg", "eerst"):
+        abort(404)
+    bd["beelden"].remove(b)
+    if actie == "eerst":
+        bd["beelden"].insert(0, b)
+    else:
+        bd.setdefault("verwijderd", []).append(b | {"verwijderd_op": nu().isoformat(timespec="seconds")})
+    bewaar_beelden(kid, bd)
+    return naar_beelden(kid)
+
+
+@app.post("/beelden/<kid>/naar-wordpress")
+def beelden_naar_wp(kid):
+    """Na de proefsite toegevoegde beelden alsnog in de mediabibliotheek zetten."""
+    from machine import wordpress
+    laad_plan(kid)
+    st = laad_status(kid)
+    if not st.get("url"):
+        return naar_beelden(kid, fout="Er is nog geen proefsite.")
+    bd = laad_beelden(kid)
+    try:
+        wordpress.upload_media(bd["beelden"], beeldmap(kid), url=st["url"])
+    except Exception as e:
+        return naar_beelden(kid, fout=str(e))
+    finally:
+        bewaar_beelden(kid, bd)
+    return naar_beelden(kid, melding="Afbeeldingen staan in de mediabibliotheek van de proefsite.")
+
+
+@app.get("/beeld/<kid>/<bestand>")
+def beeld_bestand(kid, bestand):
+    if not re.fullmatch(r"[0-9a-f]{32}\.(jpg|png|webp)", bestand):
+        abort(404)
+    pad = beeldmap(kid) / bestand
+    if not pad.exists():
+        abort(404)
+    mime = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[bestand.rsplit(".", 1)[1]]
+    antwoord = send_file(pad, mimetype=mime)
+    antwoord.headers["X-Content-Type-Options"] = "nosniff"
+    return antwoord
 
 
 # ---------------------------------------------------------------- domeinnaam
