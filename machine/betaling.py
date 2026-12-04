@@ -17,7 +17,8 @@ import secrets
 from datetime import datetime
 from pathlib import Path
 
-BETALINGEN = Path(__file__).parent.parent / "data" / "betalingen"
+BETALINGEN = (Path(os.environ["SITE2GO_DATA"]) if os.environ.get("SITE2GO_DATA")
+              else Path(__file__).parent.parent / "data") / "betalingen"
 
 
 def testmodus() -> bool:

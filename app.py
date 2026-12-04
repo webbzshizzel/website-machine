@@ -16,8 +16,6 @@ from machine.siteplan import SitePlan
 from machine.voorbeeld import render_voorbeeld
 
 BASIS = Path(__file__).parent
-KLANTEN = BASIS / "data" / "klanten"
-OUTPUT = BASIS / "output"
 
 
 def laad_env():
@@ -31,7 +29,19 @@ def laad_env():
 
 
 laad_env()
+# Op een server zet je SITE2GO_DATA op een blijvende schijf (bv. /var/data); anders de mappen naast de code.
+_DATA = Path(os.environ["SITE2GO_DATA"]) if os.environ.get("SITE2GO_DATA") else None
+KLANTEN = _DATA / "klanten" if _DATA else BASIS / "data" / "klanten"
+OUTPUT = _DATA / "output" if _DATA else BASIS / "output"
+if _DATA:
+    betaling.BETALINGEN = _DATA / "betalingen"
+for _map in (KLANTEN, OUTPUT):
+    _map.mkdir(parents=True, exist_ok=True)
 app = Flask(__name__)
+if os.environ.get("ACHTER_PROXY") == "ja":
+    # Op Render komt elk bezoek via hun proxy binnen; zo zien we het echte IP-adres van de bezoeker.
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 # Geheime sleutel voor de inlogcookie (SECRET_KEY in .env; zonder sleutel blijft niemand ingelogd na een herstart).
 app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
