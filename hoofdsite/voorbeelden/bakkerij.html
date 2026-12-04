@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bakkerij De Zonnebloem · Ambachtelijke bakker in Gent (voorbeeldsite)</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* Voorbeeldsite gemaakt met Site2go voor een FICTIEVE bakkerij. Alle beelden zijn zelfgemaakte SVG-illustraties.
+   Lettertypes: Fraunces en Figtree (SIL Open Font License), zelf gehost. */
+@font-face{font-family:"Fraunces";src:url(../fonts/fraunces-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../fonts/figtree-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--groen:#1d3b2f;--groen-2:#2a5241;--zon:#f4b41a;--korst:#b5652b;--room:#fbf4e6;--room-2:#f4e8d1;--inkt:#2a1d14;--inkt-2:#5b4a3c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:var(--inkt);background:var(--room);line-height:1.6;font-size:17px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0 0 .45em;font-weight:700;letter-spacing:-.01em}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.demo{background:#14110e;color:#e9dfcf;font-size:13px;text-align:center;padding:7px 12px}
+.demo b{color:var(--zon)}
+/* kop */
+.kop{background:var(--groen);color:var(--room)}
+.kop .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{width:50px;height:50px}
+.logo .naam{font-family:Fraunces,serif;font-size:1.45rem;font-weight:700;line-height:1}
+.logo .naam small{display:block;font-family:Figtree,sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--zon);margin-top:5px}
+nav{display:flex;align-items:center;gap:30px;font-weight:600;font-size:.98rem}
+nav a{text-decoration:none;opacity:.9}
+nav a:hover{opacity:1;color:var(--zon)}
+.knop{display:inline-flex;align-items:center;gap:8px;background:var(--zon);color:var(--inkt);text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px;transition:transform .15s}
+.knop:hover{transform:translateY(-1px)}
+.knop.rand{background:transparent;color:var(--room);box-shadow:inset 0 0 0 2px rgba(251,244,230,.5)}
+/* hero */
+.hero{background:var(--groen);color:var(--room);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:70px;background:var(--room);clip-path:ellipse(75% 100% at 50% 100%)}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:30px;padding-top:30px;padding-bottom:70px;position:relative;z-index:1}
+.hero .pre{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--zon);margin-bottom:18px}
+.hero .pre::before{content:"";width:26px;height:2px;background:var(--zon)}
+.hero h1{font-size:clamp(2.6rem,5.4vw,4.4rem);font-weight:600}
+.hero h1 em{font-style:italic;color:var(--zon);font-weight:500}
+.hero p{font-size:1.18rem;color:#d9e2d6;max-width:470px;margin:0 0 30px}
+.hero .acties{display:flex;gap:14px;flex-wrap:wrap}
+.hero .beeld svg{width:100%;height:auto;display:block}
+/* infobalk */
+.info{position:relative;z-index:2;margin-top:-46px}
+.info .rij{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:22px;box-shadow:0 18px 40px rgba(42,29,20,.12);padding:0}
+.info div.blok{display:flex;gap:14px;align-items:center;padding:22px 26px}
+.info div.blok+div.blok{border-left:1px solid var(--room-2)}
+.info .ico{width:46px;height:46px;border-radius:14px;background:var(--room);display:grid;place-items:center;flex:none}
+.info .ico svg{width:24px;height:24px}
+.info strong{display:block;font-size:1rem}
+.info span{color:var(--inkt-2);font-size:.93rem}
+.open{color:#2f7a4f!important;font-weight:700}
+/* secties */
+section.s{padding:96px 0}
+.kop2{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:40px}
+.kop2 h2{font-size:clamp(2rem,3.6vw,3rem);max-width:560px}
+.kop2 p{max-width:420px;color:var(--inkt-2);margin:0}
+.aanbod{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.kaart{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 2px 0 var(--room-2)}
+.kaart .plaat{aspect-ratio:4/3;display:grid;place-items:center}
+.kaart .plaat svg{width:78%;height:auto}
+.kaart .tekst{padding:20px 22px 24px}
+.kaart h3{font-size:1.3rem;margin-bottom:6px}
+.kaart p{color:var(--inkt-2);font-size:.96rem;margin:0}
+.kaart .prijs{display:inline-block;margin-top:12px;font-weight:700;color:var(--korst)}
+/* verhaal */
+.verhaal{background:var(--room-2)}
+.verhaal .wrap{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.verhaal h2{font-size:clamp(2rem,3.6vw,3rem)}
+.verhaal p{color:var(--inkt-2)}
+.cijfers{display:flex;gap:40px;margin-top:28px}
+.cijfers b{display:block;font-family:Fraunces,serif;font-size:2.4rem;color:var(--groen);line-height:1}
+.cijfers span{font-size:.92rem;color:var(--inkt-2)}
+/* uren + kaart */
+.praktisch .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:40px}
+.uren{background:var(--groen);color:var(--room);border-radius:26px;padding:38px 40px}
+.uren h2{font-size:2.2rem}
+.uren table{width:100%;border-collapse:collapse;font-size:1.02rem}
+.uren td{padding:11px 0;border-bottom:1px solid rgba(251,244,230,.14)}
+.uren td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.uren tr.vandaag td{color:var(--zon);font-weight:700}
+.uren .noot{margin-top:18px;font-size:.92rem;color:#c3cfc0}
+.plan{border-radius:26px;overflow:hidden;background:#e9e0cd;position:relative;min-height:380px}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.plan .adres{position:absolute;left:22px;bottom:22px;background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 10px 24px rgba(42,29,20,.15)}
+.plan .adres strong{display:block}
+/* bestellen */
+.bestel{padding:0 0 96px}
+.bestel .vak{background:var(--zon);border-radius:30px;padding:56px;display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center;position:relative;overflow:hidden}
+.bestel h2{font-size:clamp(2rem,3.4vw,2.8rem)}
+.bestel p{color:#5a3d0c;margin:0 0 24px;max-width:520px}
+.bestel .knop{background:var(--groen);color:var(--room)}
+.bestel .vak svg{width:100%;max-width:340px;justify-self:end}
+footer{background:var(--groen);color:#c9d4c6;padding:54px 0 30px;font-size:.95rem}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+footer h4{font-family:Fraunces,serif;color:var(--room);font-size:1.1rem;margin:0 0 12px}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:6px 0}
+footer a{text-decoration:none}
+footer .onder{grid-column:1/-1;border-top:1px solid rgba(251,244,230,.14);padding-top:22px;margin-top:20px;font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:900px){
+  nav a:not(.knop){display:none}
+  .hero .wrap,.verhaal .wrap,.praktisch .wrap,.bestel .vak{grid-template-columns:1fr}
+  .aanbod{grid-template-columns:1fr 1fr}
+  .info .rij{grid-template-columns:1fr}
+  .info div.blok+div.blok{border-left:0;border-top:1px solid var(--room-2)}
+  .kop2{flex-direction:column;align-items:start}
+  footer .wrap{grid-template-columns:1fr}
+  .bestel .vak{padding:38px 28px}
+  .bestel .vak svg{justify-self:center}
+}
+@media(max-width:560px){.aanbod{grid-template-columns:1fr}.wrap{padding:0 20px}.logo .naam{font-size:1.2rem}nav .knop{padding:10px 16px;font-size:.9rem}}
+</style>
+</head>
+<body>
+<div class="demo"><b>Voorbeeldsite</b> gemaakt met Site2go voor een fictieve bakkerij. Namen, adres en gegevens zijn verzonnen.</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="korst" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#e3a25a"/><stop offset=".55" stop-color="#c0702f"/><stop offset="1" stop-color="#8a4518"/></radialGradient>
+    <linearGradient id="stokbrood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b06a"/><stop offset="1" stop-color="#a95a22"/></linearGradient>
+    <linearGradient id="crois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0bd6c"/><stop offset="1" stop-color="#b8692a"/></linearGradient>
+    <linearGradient id="hout" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d39a5c"/><stop offset="1" stop-color="#a86b34"/></linearGradient>
+    <ellipse id="blad" cx="0" cy="-62" rx="15" ry="40"/>
+    <g id="bloem">
+      <g fill="#f4b41a"><use href="#blad"/><use href="#blad" transform="rotate(24)"/><use href="#blad" transform="rotate(48)"/><use href="#blad" transform="rotate(72)"/><use href="#blad" transform="rotate(96)"/><use href="#blad" transform="rotate(120)"/><use href="#blad" transform="rotate(144)"/><use href="#blad" transform="rotate(168)"/><use href="#blad" transform="rotate(192)"/><use href="#blad" transform="rotate(216)"/><use href="#blad" transform="rotate(240)"/><use href="#blad" transform="rotate(264)"/><use href="#blad" transform="rotate(288)"/><use href="#blad" transform="rotate(312)"/><use href="#blad" transform="rotate(336)"/></g>
+      <g fill="#ffcf4d" transform="rotate(12) scale(.8)"><use href="#blad"/><use href="#blad" transform="rotate(30)"/><use href="#blad" transform="rotate(60)"/><use href="#blad" transform="rotate(90)"/><use href="#blad" transform="rotate(120)"/><use href="#blad" transform="rotate(150)"/><use href="#blad" transform="rotate(180)"/><use href="#blad" transform="rotate(210)"/><use href="#blad" transform="rotate(240)"/><use href="#blad" transform="rotate(270)"/><use href="#blad" transform="rotate(300)"/><use href="#blad" transform="rotate(330)"/></g>
+      <circle r="38" fill="#5a3416"/><circle r="30" fill="#6e4220"/>
+      <g fill="#3e220d"><circle cx="-10" cy="-8" r="3"/><circle cx="8" cy="-12" r="3"/><circle cx="14" cy="6" r="3"/><circle cx="-4" cy="12" r="3"/><circle cx="-16" cy="8" r="3"/><circle cx="2" cy="0" r="3"/><circle cx="-2" cy="-20" r="2.5"/><circle cx="20" cy="-6" r="2.5"/><circle cx="8" cy="18" r="2.5"/><circle cx="-20" cy="-4" r="2.5"/></g>
+    </g>
+    <g id="aar"><path d="M0 0 C 2 -40, 4 -80, 8 -120" stroke="#e6c27a" stroke-width="3" fill="none"/><g fill="#e6c27a"><ellipse cx="6" cy="-112" rx="5" ry="10" transform="rotate(-25 6 -112)"/><ellipse cx="12" cy="-110" rx="5" ry="10" transform="rotate(25 12 -110)"/><ellipse cx="4" cy="-96" rx="5" ry="10" transform="rotate(-25 4 -96)"/><ellipse cx="11" cy="-94" rx="5" ry="10" transform="rotate(25 11 -94)"/><ellipse cx="3" cy="-80" rx="5" ry="10" transform="rotate(-25 3 -80)"/><ellipse cx="10" cy="-78" rx="5" ry="10" transform="rotate(25 10 -78)"/><ellipse cx="2" cy="-64" rx="5" ry="10" transform="rotate(-25 2 -64)"/><ellipse cx="9" cy="-62" rx="5" ry="10" transform="rotate(25 9 -62)"/><ellipse cx="9" cy="-128" rx="4" ry="9"/></g></g>
+    <g id="croissant">
+      <path d="M-120 20 C -130 -10, -100 -30, -80 -20 L -60 10 Z" fill="url(#crois)"/>
+      <path d="M120 20 C 130 -10, 100 -30, 80 -20 L 60 10 Z" fill="url(#crois)"/>
+      <path d="M-95 -18 C -90 -55, -45 -62, -30 -40 L -35 25 C -60 30, -85 20, -95 -18 Z" fill="url(#crois)"/>
+      <path d="M95 -18 C 90 -55, 45 -62, 30 -40 L 35 25 C 60 30, 85 20, 95 -18 Z" fill="url(#crois)"/>
+      <path d="M-45 -45 C -40 -85, 40 -85, 45 -45 L 40 30 C 15 40, -15 40, -40 30 Z" fill="url(#crois)"/>
+      <g fill="none" stroke="#8a4518" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M-35 -40 C -20 -20, -22 10, -38 28"/><path d="M35 -40 C 20 -20, 22 10, 38 28"/><path d="M-80 -22 C -70 -5, -68 8, -62 12"/><path d="M80 -22 C 70 -5, 68 8, 62 12"/></g>
+      <path d="M-30 -62 C -10 -74, 15 -74, 30 -62" stroke="#fde2a8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="kop">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Bakkerij De Zonnebloem">
+      <svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="100" fill="#fbf4e6"/><g transform="scale(.82)"><use href="#bloem"/></g></svg>
+      <span class="naam">De Zonnebloem<small>Bakkerij · Gent</small></span>
+    </a>
+    <nav aria-label="Menu">
+      <a href="#aanbod">Aanbod</a><a href="#verhaal">Over ons</a><a href="#uren">Openingsuren</a><a href="#contact">Contact</a>
+      <a class="knop" href="#bestel">Taart bestellen</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pre">Ambachtelijke bakker sinds 1998</span>
+      <h1>Elke ochtend <em>vers desembrood</em> uit onze oven</h1>
+      <p>Gebakken met biologische bloem, veel geduld en een desem die al jaren meegaat. Kom proeven in onze winkel, of bestel je taart online.</p>
+      <div class="acties"><a class="knop" href="#bestel">Bestel je taart</a><a class="knop rand" href="#uren">Openingsuren</a></div>
+    </div>
+    <div class="beeld">
+      <svg viewBox="0 0 620 520" role="img" aria-label="Illustratie van desembrood, een stokbrood en een croissant op een houten plank, met een zonnebloem">
+        <circle cx="430" cy="190" r="170" fill="#2a5241"/>
+        <g transform="translate(470 150) scale(1.15)"><use href="#bloem"/></g>
+        <g transform="translate(70 440)"><use href="#aar"/></g>
+        <g transform="translate(100 450) rotate(14)"><use href="#aar"/></g>
+        <g transform="translate(560 445) rotate(-10)"><use href="#aar"/></g>
+        <ellipse cx="320" cy="468" rx="270" ry="26" fill="#11241c" opacity=".55"/>
+        <path d="M70 420 Q 70 395 100 395 L 540 395 Q 570 395 570 420 L 570 440 Q 570 462 540 462 L 100 462 Q 70 462 70 440 Z" fill="url(#hout)"/>
+        <path d="M100 395 L 540 395 Q 570 395 570 420 L 70 420 Q 70 395 100 395 Z" fill="#e0ab70"/>
+        <g stroke="#9a5f2c" stroke-width="2" opacity=".35"><path d="M120 432 H 300"/><path d="M340 444 H 520"/><path d="M180 452 H 260"/></g>
+        <circle cx="560" cy="428" r="7" fill="#8a5528"/>
+        <g transform="rotate(-18 330 300)">
+          <rect x="120" y="268" width="430" height="70" rx="35" fill="url(#stokbrood)"/>
+          <g stroke="#f6d39a" stroke-width="7" stroke-linecap="round" fill="none"><path d="M175 290 q 25 -12 45 6"/><path d="M245 290 q 25 -12 45 6"/><path d="M315 290 q 25 -12 45 6"/><path d="M385 290 q 25 -12 45 6"/><path d="M455 290 q 25 -12 45 6"/></g>
+        </g>
+        <ellipse cx="260" cy="395" rx="160" ry="24" fill="#5c2f10" opacity=".35"/>
+        <path d="M100 380 C 100 270, 170 225, 260 225 C 350 225, 420 270, 420 380 C 420 400, 100 400, 100 380 Z" fill="url(#korst)"/>
+        <g fill="none" stroke-linecap="round"><path d="M165 330 C 200 275, 270 255, 345 275" stroke="#f3cf93" stroke-width="12"/><path d="M165 330 C 200 275, 270 255, 345 275" stroke="#fff1d6" stroke-width="4" opacity=".7"/><path d="M200 365 C 240 325, 300 315, 370 330" stroke="#efc283" stroke-width="9"/></g>
+        <g fill="#fff8ea" opacity=".75"><circle cx="210" cy="258" r="3"/><circle cx="240" cy="246" r="2.5"/><circle cx="300" cy="250" r="3"/><circle cx="330" cy="262" r="2"/><circle cx="270" cy="240" r="2"/><circle cx="185" cy="280" r="2"/><circle cx="360" cy="290" r="2.5"/><circle cx="225" cy="300" r="2"/></g>
+        <path d="M150 260 C 180 238, 220 230, 250 230" stroke="#f6c98a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+        <g transform="translate(470 392) scale(.82)"><ellipse cx="0" cy="34" rx="125" ry="14" fill="#5c2f10" opacity=".35"/><use href="#croissant"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="info">
+  <div class="wrap"><div class="rij">
+    <div class="blok"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1d3b2f" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong class="open">Dinsdag tot zondag</strong><span>Open vanaf 7:00</span></div></div>
+    <div class="blok"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1d3b2f" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><div><strong>Voorbeeldstraat 1</strong><span>9000 Gent</span></div></div>
+    <div class="blok"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1d3b2f" stroke-width="2" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><div><strong>09 000 00 00</strong><span>Bel voor bestellingen</span></div></div>
+  </div></div>
+</div>
+
+<section class="s" id="aanbod">
+  <div class="wrap">
+    <div class="kop2"><h2>Wat er vandaag uit de oven komt</h2><p>Alles wordt elke nacht vers gebakken in ons atelier achter de winkel. Op is op.</p></div>
+    <div class="aanbod">
+      <article class="kaart"><div class="plaat" style="background:#f3e2c4"><svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="128" rx="80" ry="10" fill="#c9a57a" opacity=".5"/><path d="M25 120 C 25 60, 60 35, 100 35 C 140 35, 175 60, 175 120 Z" fill="url(#korst)"/><path d="M55 95 C 75 65, 115 55, 150 68" stroke="#f3cf93" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#fff8ea" opacity=".75"><circle cx="80" cy="52" r="2"/><circle cx="110" cy="46" r="2"/><circle cx="130" cy="58" r="2"/></g></svg></div><div class="tekst"><h3>Desembrood</h3><p>Lang gerezen, knapperige korst, zacht van binnen.</p><span class="prijs">vanaf € 4,20</span></div></article>
+      <article class="kaart"><div class="plaat" style="background:#f6dcd2"><svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="132" rx="78" ry="9" fill="#c9907a" opacity=".45"/><rect x="40" y="70" width="120" height="58" rx="10" fill="#fff4e4"/><rect x="40" y="92" width="120" height="10" fill="#e98a7a"/><path d="M40 78 q 10 14 20 0 q 10 14 20 0 q 10 14 20 0 q 10 14 20 0 q 10 14 20 0 q 10 14 20 0 V 70 H 40 Z" fill="#fff"/><g fill="#d9364b"><circle cx="70" cy="62" r="9"/><circle cx="100" cy="58" r="10"/><circle cx="130" cy="62" r="9"/></g><g stroke="#3f7a3a" stroke-width="3" stroke-linecap="round"><path d="M100 48 v -10"/><path d="M70 53 v -7"/><path d="M130 53 v -7"/></g></svg></div><div class="tekst"><h3>Taarten op bestelling</h3><p>Voor verjaardagen, communies en gewoon omdat het kan.</p><span class="prijs">vanaf € 18</span></div></article>
+      <article class="kaart"><div class="plaat" style="background:#f7e6b8"><svg viewBox="-160 -110 320 220" aria-hidden="true"><ellipse cx="0" cy="40" rx="130" ry="14" fill="#c9a050" opacity=".45"/><use href="#croissant"/></svg></div><div class="tekst"><h3>Koffiekoeken</h3><p>Croissants en chocoladebroodjes met echte boter.</p><span class="prijs">vanaf € 1,60</span></div></article>
+      <article class="kaart"><div class="plaat" style="background:#d8e5d5"><svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="128" rx="85" ry="9" fill="#9ab394" opacity=".55"/><rect x="25" y="55" width="110" height="62" rx="8" fill="#1d3b2f"/><path d="M135 72 h 22 l 18 22 v 23 h -40 z" fill="#2a5241"/><path d="M141 77 h 13 l 12 15 h -25 z" fill="#cfe0f0"/><circle cx="58" cy="120" r="12" fill="#2a1d14"/><circle cx="58" cy="120" r="5" fill="#d8e5d5"/><circle cx="148" cy="120" r="12" fill="#2a1d14"/><circle cx="148" cy="120" r="5" fill="#d8e5d5"/><g transform="translate(80 86) scale(.17)"><use href="#bloem"/></g></svg></div><div class="tekst"><h3>Levering aan horeca</h3><p>Brood en koekjes voor cafés en restaurants in Gent.</p><span class="prijs">op aanvraag</span></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="s verhaal" id="verhaal">
+  <div class="wrap">
+    <svg viewBox="0 0 500 420" role="img" aria-label="Illustratie van een bakker die brood uit de oven haalt">
+      <rect x="40" y="40" width="420" height="340" rx="30" fill="#1d3b2f"/>
+      <path d="M120 300 V 190 a 130 110 0 0 1 260 0 V 300 Z" fill="#2a5241"/>
+      <path d="M160 300 V 210 a 90 75 0 0 1 180 0 V 300 Z" fill="#14110e"/>
+      <path d="M175 300 V 220 a 75 62 0 0 1 150 0 V 300 Z" fill="#e2642c" opacity=".9"/>
+      <path d="M195 300 V 236 a 55 45 0 0 1 110 0 V 300 Z" fill="#f4b41a" opacity=".85"/>
+      <rect x="90" y="300" width="320" height="26" rx="6" fill="#b5652b"/>
+      <g fill="#b5652b"><rect x="210" y="200" width="200" height="10" rx="5" transform="rotate(-8 300 205)"/></g>
+      <ellipse cx="250" cy="282" rx="42" ry="20" fill="url(#korst)"/>
+      <path d="M232 278 q 18 -12 38 -2" stroke="#f3cf93" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g transform="translate(420 110) scale(.42)"><use href="#bloem"/></g>
+      <g fill="#fbf4e6" opacity=".18"><circle cx="230" cy="150" r="10"/><circle cx="260" cy="128" r="14"/><circle cx="240" cy="104" r="9"/></g>
+    </svg>
+    <div>
+      <h2>Bakken zoals het hoort, al meer dan 25 jaar</h2>
+      <p>Wat begon als een klein winkeltje in de Gentse binnenstad, is vandaag nog altijd een familiebakkerij. We werken met bloem van een molen uit de streek en laten ons deeg de tijd die het nodig heeft.</p>
+      <p>Geen haast, geen poeders. Gewoon goed brood.</p>
+      <div class="cijfers"><div><b>12 u</b><span>rijstijd voor ons desem</span></div><div><b>100%</b><span>biologische bloem</span></div><div><b>5:30</b><span>de oven gaat aan</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="s praktisch" id="uren">
+  <div class="wrap">
+    <div class="uren">
+      <h2>Openingsuren</h2>
+      <table>
+        <tr><td>Maandag</td><td>Gesloten</td></tr>
+        <tr><td>Dinsdag</td><td>7:00 – 18:00</td></tr>
+        <tr><td>Woensdag</td><td>7:00 – 18:00</td></tr>
+        <tr><td>Donderdag</td><td>7:00 – 18:00</td></tr>
+        <tr><td>Vrijdag</td><td>7:00 – 18:00</td></tr>
+        <tr><td>Zaterdag</td><td>7:00 – 17:00</td></tr>
+        <tr><td>Zondag</td><td>7:00 – 13:00</td></tr>
+      </table>
+      <p class="noot">Op feestdagen kunnen de uren afwijken. Volg ons nieuws hier op de site.</p>
+    </div>
+    <div class="plan" id="contact">
+      <svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="600" height="420" fill="#ece3cf"/>
+        <path d="M-20 300 C 120 280, 200 330, 320 300 S 520 250, 640 280 L 640 340 C 520 310, 420 360, 320 360 S 120 340, -20 360 Z" fill="#b9d3d6"/>
+        <g fill="#d9e5c8"><rect x="40" y="40" width="130" height="90" rx="12"/><rect x="430" y="60" width="140" height="120" rx="12"/></g>
+        <g stroke="#fff" stroke-width="18" stroke-linecap="round" fill="none"><path d="M0 200 H 600"/><path d="M260 0 V 420"/><path d="M60 0 L 420 420"/></g>
+        <g stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"><path d="M0 110 H 600"/><path d="M400 0 V 300"/><path d="M130 200 V 420"/></g>
+      </svg>
+      <svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(300 170)"><ellipse cx="0" cy="34" rx="18" ry="6" fill="#2a1d14" opacity=".25"/><path d="M0 30 C -10 10, -34 -6, -34 -32 a 34 34 0 0 1 68 0 C 34 -6, 10 10, 0 30 Z" fill="#1d3b2f"/><g transform="translate(0 -32) scale(.2)"><use href="#bloem"/></g></g></svg>
+      <div class="adres"><strong>Bakkerij De Zonnebloem</strong>Voorbeeldstraat 1, 9000 Gent<br>09 000 00 00 · hallo@bakkerij.site2go.be</div>
+    </div>
+  </div>
+</section>
+
+<section class="bestel" id="bestel">
+  <div class="wrap">
+    <div class="vak">
+      <div>
+        <h2>Een taart voor een feest?</h2>
+        <p>Bestel minstens 2 dagen op voorhand. Kies je smaak en grootte, en haal je taart op wanneer het jou past.</p>
+        <a class="knop" href="#bestel">Taart bestellen</a>
+      </div>
+      <svg viewBox="0 0 300 220" aria-hidden="true"><ellipse cx="150" cy="200" rx="120" ry="12" fill="#a8740a" opacity=".35"/><rect x="45" y="110" width="210" height="85" rx="14" fill="#fff4e4"/><rect x="45" y="145" width="210" height="14" fill="#e98a7a"/><path d="M45 122 q 17 22 35 0 q 17 22 35 0 q 17 22 35 0 q 17 22 35 0 q 17 22 35 0 q 17 22 35 0 V 110 H 45 Z" fill="#fff"/><rect x="85" y="60" width="130" height="55" rx="10" fill="#fff8ee"/><path d="M85 70 q 13 16 26 0 q 13 16 26 0 q 13 16 26 0 q 13 16 26 0 q 13 16 26 0 V 60 H 85 Z" fill="#f9c6cf"/><g fill="#d9364b"><circle cx="120" cy="54" r="9"/><circle cx="150" cy="50" r="10"/><circle cx="180" cy="54" r="9"/></g><rect x="147" y="20" width="6" height="24" rx="3" fill="#2a5241"/><path d="M150 6 c 6 8 6 12 0 14 c -6 -2 -6 -6 0 -14z" fill="#e2642c"/></svg>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><h4>Bakkerij De Zonnebloem</h4><p>Ambachtelijke bakker in Gent.<br>Voorbeeldstraat 1, 9000 Gent</p></div>
+    <div><h4>Bakkerij</h4><ul><li><a href="#aanbod">Aanbod</a></li><li><a href="#verhaal">Over ons</a></li><li><a href="#uren">Openingsuren</a></li></ul></div>
+    <div><h4>Juridisch</h4><ul><li><a href="#">Privacyverklaring</a></li><li><a href="#">Cookiebeleid</a></li><li><a href="#">Algemene voorwaarden</a></li></ul></div>
+    <div class="onder"><span>© 2026 Bakkerij De Zonnebloem (fictieve zaak)</span><span>Website gemaakt met Site2go</span></div>
+  </div>
+</footer>
+</body>
+</html>
