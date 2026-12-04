@@ -1,7 +1,8 @@
 {% extends "basis.html" %}{% block inhoud %}
 <h1>{{ plan.site_titel }}</h1><p class="sub">{{ plan.slogan }}</p>
 {% if modus == "demo" %}<div class="melding">Gemaakt in demo-modus (zonder AI).</div>{% endif %}
-<p><a class="knop" href="{{ url_for('voorbeeld', kid=kid) }}" target="_blank">Bekijk het voorbeeld van de site</a></p>
+<p><a class="knop" href="{{ url_for('voorbeeld', kid=kid) }}" target="_blank">Bekijk het voorbeeld van de site</a>
+<a class="knop" href="{{ url_for('beelden', kid=kid) }}" style="background:#eef1fb;color:#1f2430">Afbeeldingen kiezen ({{ aantal_beelden }})</a></p>
 <div class="kaart"><h3>Huisstijl</h3>
 <p><span class="kleur" style="background:{{ plan.huisstijl.primaire_kleur }}"></span>{{ plan.huisstijl.primaire_kleur }}
 <span class="kleur" style="background:{{ plan.huisstijl.accent_kleur }}"></span>{{ plan.huisstijl.accent_kleur }}

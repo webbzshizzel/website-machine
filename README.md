@@ -11,7 +11,8 @@ De proefsites draaien op een WordPress Multisite; zie [SETUP-VIMEXX.md](SETUP-VI
 **Stroom:**
 
 1. **Intake**: de klant beantwoordt de vragen en kiest een domeinnaam (knop *Controleer* kijkt of ze vrij is).
-2. **Bouwplan + voorbeeld** door de agent.
+2. **Bouwplan + voorbeeld** door de agent. Daarna kiest de klant **afbeeldingen**: eigen foto's (met
+   rechtenverklaring), gratis stockfoto's of AI-beelden. Zie [AFBEELDINGEN.md](AFBEELDINGEN.md).
 3. **Proefsite** op `klant.site2go.be`, 7 dagen geldig. Je kan verlengen of meteen offline halen.
 4. **Betaling** (Mollie, voorlopig testmodus). Na betaling staat de proefsite weer online zonder vervaldatum,
    en Site2go zet een taak klaar om het domein te registreren.
@@ -28,6 +29,7 @@ Op de resultaatpagina van elke klant staan die stappen onder elkaar; op `/klante
 | `machine/vragen.yaml` | De intakevragen. Pas ze hier aan, zonder code. |
 | `machine/agent.py` | De agent: antwoorden → bouwplan (Claude, of demo-modus zonder sleutel). |
 | `machine/siteplan.py` | Hoe een bouwplan eruitziet. |
+| `machine/afbeeldingen.py` | Afbeeldingen: uploads controleren, stockfoto's zoeken (Pixabay, Pexels, Unsplash), AI-beelden (OpenAI). |
 | `machine/voorbeeld.py` | Maakt een HTML-voorbeeld van de site. |
 | `machine/wordpress.py` | Zet de pagina's op een WordPress-site via de REST API. |
 | `machine/netwerk.py` | Praat met het netwerk: proefsites maken, offline/online zetten, exporteren. |

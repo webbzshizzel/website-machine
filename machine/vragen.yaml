@@ -1,6 +1,7 @@
 # Intakevragenlijst van Site2go.
 # Je kunt hier vragen toevoegen of aanpassen zonder code te wijzigen.
 # type: tekst | lang | keuze | meerkeuze | janee | domein (tekstveld met knop "Controleer")
+#       | upload (afbeeldingen opladen, met verplichte rechtenverklaring)
 # verplicht: true = moet ingevuld worden
 
 secties:
@@ -54,6 +55,19 @@ secties:
         type: tekst
       - id: voorbeeldsites
         vraag: Zijn er websites die je mooi vindt? (links)
+        type: lang
+
+  - titel: Afbeeldingen
+    vragen:
+      - id: beelden_keuze
+        vraag: Welke afbeeldingen wil je op je website? (je kan ze na de intake nog kiezen of aanvullen)
+        type: meerkeuze
+        opties: [Eigen foto's, Gratis stockfoto's, Beelden gemaakt met AI]
+      - id: beelden
+        vraag: Upload je eigen foto's (optioneel)
+        type: upload
+      - id: beelden_ai_wens
+        vraag: Wil je AI-beelden? Beschrijf wat erop moet staan (bv. "verse broden op een houten toonbank").
         type: lang
 
   - titel: Inhoud van de website
