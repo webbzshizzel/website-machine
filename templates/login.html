@@ -1,0 +1,9 @@
+{% extends "basis.html" %}{% block inhoud %}
+<h1>Site2go beheer</h1><p class="sub">Log in om klanten, proefsites en betalingen te beheren.</p>
+{% if fout %}<div class="melding fout">{{ fout }}</div>{% endif %}
+<form method="post" class="kaart">
+<input type="hidden" name="volgende" value="{{ volgende }}">
+<label class="v" for="gebruiker">Gebruikersnaam</label><input type="text" id="gebruiker" name="gebruiker" autocomplete="username" required>
+<label class="v" for="wachtwoord">Wachtwoord</label><input type="password" id="wachtwoord" name="wachtwoord" autocomplete="current-password" required
+ style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfd3da;border-radius:8px;font:inherit">
+<p><button>Inloggen</button></p></form>{% endblock %}
