@@ -8,3 +8,4 @@ output/*
 data/betalingen/
 data/klanten/*/
 data/cache/
+data/briefing/

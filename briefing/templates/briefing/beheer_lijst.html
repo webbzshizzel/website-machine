@@ -1,0 +1,23 @@
+{% extends "briefing/beheer_basis.html" %}
+{% block inhoud %}
+<h1>Briefings en offertes</h1>
+<p class="klein">Elke offerte wacht op jouw nazicht voor de klant ze ziet. Briefings worden vanzelf gewist na de bewaartermijn (zie BRIEFING.md).</p>
+<table class="lijst">
+  <thead><tr><th>Datum</th><th>Zaak</th><th>Taal</th><th>Formule</th><th class="r">Opstart</th><th class="r">Per maand</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for b in briefings %}{% set d = b.data %}{% set o = d.offerte %}
+    <tr class="st-{{ b.status }}">
+      <td>{{ b.aangemaakt|dag }}</td>
+      <td><a href="{{ url_for('briefing.beheer_detail', bid=b.id) }}"><strong>{{ d.contact.bedrijf if d.contact else (d.kenmerken.bedrijfstype or 'onbekend') }}</strong></a>{% if d.contact %}<br><span class="klein">{{ d.kenmerken.bedrijfstype }}</span>{% endif %}</td>
+      <td>{{ b.taal|upper }}</td>
+      <td>{{ o.regels[0].naam if o else '' }}</td>
+      <td class="r">{{ o.totalen.opstart|euro if o else '' }}</td>
+      <td class="r">{{ o.totalen.maand|euro if o else '' }}</td>
+      <td><span class="status {{ b.status }}">{{ statussen[b.status][0] }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">Nog geen briefings.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

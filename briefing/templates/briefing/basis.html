@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="{{ taal }}-BE">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{% block titel %}{{ t.titel }}{% endblock %} · Site2go</title>
+<link rel="icon" href="{{ url_for('briefing.static', filename='site2go-icoon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('briefing.static', filename='briefing.css') }}">
+<script src="{{ url_for('briefing.static', filename='briefing.js') }}" defer></script>
+</head>
+<body class="{% if embed %}embed{% endif %} {% block bodyklasse %}{% endblock %}">
+{% if not embed %}
+<header class="kopbalk"><div class="wrap">
+  <a class="logo" href="{{ 'https://site2go.be/' if taal == 'nl' else 'https://site2go.be/fr/' }}"><img src="{{ url_for('briefing.static', filename='site2go-icoon.svg') }}" alt="" width="32" height="32"><span>Site<b>2</b>go</span></a>
+  {% block taalknop %}{% endblock %}
+</div></header>
+{% endif %}
+<main class="wrap smal">{% block inhoud %}{% endblock %}</main>
+{% if not embed %}
+<footer class="voet"><div class="wrap smal">
+  <a href="{{ privacy_url }}">{{ t.privacy|capitalize }}</a> · <a href="{{ voorwaarden_url }}">{{ t.voorwaarden|capitalize }}</a> · Site2go
+</div></footer>
+{% endif %}
+</body>
+</html>

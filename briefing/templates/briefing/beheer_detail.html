@@ -1,0 +1,115 @@
+{% extends "briefing/beheer_basis.html" %}
+{% block titel %}{{ d.contact.bedrijf if d.contact else 'Briefing' }}{% endblock %}
+{% block inhoud %}
+<p><a href="{{ url_for('briefing.beheer_lijst') }}">← Alle briefings</a></p>
+<div class="kopregel">
+  <h1>{{ d.contact.bedrijf if d.contact else (d.kenmerken.bedrijfstype or 'Briefing') }}</h1>
+  <span class="status {{ b.status }}">{{ statussen[b.status][0] }}</span>
+</div>
+{% if melding %}<p class="melding ok">{{ melding }}</p>{% endif %}
+
+<div class="twee">
+<div>
+  <section class="kaart">
+    <h2>Contact</h2>
+    {% if d.contact %}
+    <dl class="gegevens"><dt>Naam</dt><dd>{{ d.contact.naam }}</dd><dt>Zaak</dt><dd>{{ d.contact.bedrijf }}</dd>
+      <dt>E-mail</dt><dd><a href="mailto:{{ d.contact.email }}">{{ d.contact.email }}</a></dd>
+      {% if d.contact.telefoon %}<dt>Telefoon</dt><dd>{{ d.contact.telefoon }}</dd>{% endif %}
+      {% if d.contact.btw %}<dt>Ondernemingsnr.</dt><dd>{{ d.contact.btw }}</dd>{% endif %}
+      <dt>Taal</dt><dd>{{ b.taal|upper }}</dd><dt>Toestemming</dt><dd>{{ d.toestemming.op|dag }}</dd></dl>
+    {% else %}<p>Nog geen contactgegevens (gesprek niet afgerond).</p>{% endif %}
+  </section>
+
+  {% if b.status in ('goedgekeurd', 'akkoord') %}
+  <section class="kaart">
+    <h2>Link voor de klant</h2>
+    <input class="kopieer" readonly value="{{ link }}" aria-label="Link voor de klant">
+    {% if d.contact and b.status == 'goedgekeurd' %}
+    <p><a class="knop licht" href="{{ mailto }}">Mail de klant</a></p>
+    <p class="klein">Geldig tot {{ d.geldig_tot|dag }}.</p>{% endif %}
+    {% if d.akkoord %}<p class="melding ok"><strong>Akkoord</strong> op {{ d.akkoord.op|dag }} door {{ d.akkoord.naam }}: {{ o.totalen.betaalwijzen[d.akkoord.betaalwijze].naam }}.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="kaart">
+    <h2>Samenvatting</h2><p>{{ d.samenvatting }}</p>
+    <h2>Gesprek</h2>
+    <p class="klein">{{ d.beurten }} antwoorden · {{ d.tokens }} AI-tokens · bron: {{ (d.bron or [])|unique|join(', ') or '-' }}</p>
+    <div class="gesprek klein-gesprek">
+      {% for m in d.berichten %}<div class="bericht {{ m.rol }}"><p>{{ m.tekst }}</p></div>{% endfor %}
+    </div>
+  </section>
+</div>
+
+<div>
+  <form method="post" action="{{ url_for('briefing.beheer_opslaan', bid=b.id) }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if o %}
+  <section class="kaart">
+    <h2>Offerte {% if o.voorlopig %}<span class="status nazicht">voorlopige prijzen</span>{% endif %}</h2>
+    {% include "briefing/_prijstabel.html" %}
+    {% if o.open_punten %}<div class="open"><strong>Nog te bespreken:</strong><ul>{% for p in o.open_punten %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+    <table class="prijzen klein">
+      <thead><tr><th>Betaalwijze</th><th class="r">Per maand</th><th class="r">Eerste betaling</th><th class="r">Totaal</th></tr></thead>
+      <tbody>{% for s, w in o.totalen.betaalwijzen.items() %}<tr><td>{{ w.naam }}</td><td class="r">{{ w.maand|euro }}</td><td class="r">{{ w.eerste_betaling|euro }}</td><td class="r">{{ w.totaal|euro }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="klein">Automatisch gekozen: <strong>{{ prijzen.formules[o.automatische_formule].naam.nl }}</strong> (goedkoopst over 12 maanden).
+      {% if o.andere_formules %}Andere mogelijk (1e jaar): {% for f, j in o.andere_formules.items() %}{{ prijzen.formules[f].naam.nl }} {{ j|euro }}{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+      {% if o.niet_mogelijk %}Niet mogelijk: {% for f, r in o.niet_mogelijk.items() %}{{ prijzen.formules[f].naam.nl }} ({{ r }}){% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
+  </section>
+
+  <section class="kaart">
+    <h2>Aanpassen</h2>
+    <div class="rij">
+      <label>Formule<select name="formule"><option value="">Automatisch</option>
+        {% for f, x in prijzen.formules.items() %}<option value="{{ f }}" {% if a.formule == f %}selected{% endif %}>{{ x.naam.nl }}</option>{% endfor %}</select></label>
+      <label>Maatwerk (uren × € {{ prijzen.uurtarief }})<input name="maatwerk_uren" inputmode="decimal" value="{{ a.maatwerk_uren or '' }}" placeholder="0"></label>
+    </div>
+    {% set opties = o.regels|selectattr('soort', 'equalto', 'optie')|list %}
+    {% if opties or a.weglaten %}<fieldset><legend>Opties schrappen</legend>
+      {% for r in opties %}<label class="vink"><input type="checkbox" name="weglaten" value="{{ r.sleutel }}"><span>{{ r.naam }}</span></label>{% endfor %}
+      {% for w in a.weglaten or [] %}<label class="vink"><input type="checkbox" name="weglaten" value="{{ w }}" checked><span>{{ w }} (geschrapt)</span></label>{% endfor %}
+    </fieldset>{% endif %}
+    <fieldset><legend>Eigen regels (bedragen excl. btw)</legend>
+      {% for i in range(3) %}{% set x = (a.extra_regels or [])[i] if (a.extra_regels or [])|length > i else {} %}
+      <div class="rij drie"><input name="extra_naam_{{ i }}" placeholder="Omschrijving" value="{{ x.naam or '' }}"><input name="extra_opstart_{{ i }}" placeholder="Eenmalig" value="{{ x.opstart or '' }}"><input name="extra_maand_{{ i }}" placeholder="Per maand" value="{{ x.maand or '' }}"></div>
+      {% endfor %}
+    </fieldset>
+    <label>Opmerking voor de klant (staat op de offerte)<textarea name="notitie_klant" rows="2">{{ d.notitie_klant or '' }}</textarea></label>
+    <label>Interne notitie (ziet de klant niet)<textarea name="notitie_intern" rows="2">{{ d.notitie_intern or '' }}</textarea></label>
+  </section>
+  {% endif %}
+
+  <section class="kaart">
+    <h2>Kenmerken uit de briefing</h2>
+    {% if nodig %}<p class="melding let">Nog onbekend: {{ nodig|join(', ') }}</p>{% endif %}
+    <div class="kenmerken">
+    {% for v in velden %}{% set w = k[v.naam] %}
+      <label class="kenmerk {{ v.soort }}"><span>{{ v.naam|replace('_', ' ') }}</span>
+      {% if v.soort == 'janee' %}<select name="{{ v.naam }}"><option value="">?</option><option value="ja" {% if w == true %}selected{% endif %}>ja</option><option value="nee" {% if w == false %}selected{% endif %}>nee</option></select>
+      {% elif v.soort == 'keuze' %}<select name="{{ v.naam }}"><option value="">?</option>{% for x in v.opties %}<option {% if w == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+      {% elif v.soort == 'lijst' %}<span class="lijstkeuze">{% for x in v.opties %}<label><input type="checkbox" name="{{ v.naam }}" value="{{ x }}" {% if x in w %}checked{% endif %}>{{ x }}</label>{% endfor %}</span>
+      {% elif v.soort == 'getal' %}<input name="{{ v.naam }}" inputmode="numeric" value="{{ w if w is not none else '' }}">
+      {% else %}<input name="{{ v.naam }}" value="{{ w or '' }}">{% endif %}
+      </label>
+    {% endfor %}
+    </div>
+  </section>
+
+  {% if b.status != 'akkoord' %}
+  <div class="acties">
+    <button class="knop licht" name="actie" value="opslaan">Opslaan en herberekenen</button>
+    {% if o and b.status == 'nazicht' %}<button class="knop" name="actie" value="goedkeuren">Goedkeuren en vrijgeven aan klant</button>{% endif %}
+    {% if b.status == 'goedgekeurd' %}<button class="knop licht" name="actie" value="intrekken">Offerte intrekken</button>{% endif %}
+  </div>
+  {% endif %}
+  </form>
+
+  <details class="wissen"><summary>Briefing definitief wissen</summary>
+    <form method="post" action="{{ url_for('briefing.beheer_wissen', bid=b.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <p>Alle gegevens van deze briefing worden definitief verwijderd (bv. op vraag van de klant).</p><button class="knop rood">Definitief wissen</button></form>
+  </details>
+</div>
+</div>
+{% endblock %}

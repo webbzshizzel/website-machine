@@ -1,0 +1,149 @@
+# Prijslijst van de briefing- en offertetool.
+#
+# ALLE bedragen in een offerte komen uit dit bestand, nooit uit de AI.
+# Pas gerust aan: bedragen in euro EXCL. btw, met een punt als decimaalteken.
+# Na een wijziging de app herstarten. Nieuwe offertes gebruiken dan de nieuwe prijzen;
+# offertes die al bestaan, onthouden de prijzen van toen.
+#
+# Zolang "voorlopig: true" staat, krijgt elke offerte de vermelding "voorlopige prijzen".
+# Zet op false zodra je de prijzen hebt bevestigd.
+voorlopig: true
+
+btw_pct: 21
+minimum_maanden: 12
+geldig_dagen: 30          # zo lang blijft een offerte geldig na jouw goedkeuring
+uurtarief: 75             # voor maatwerk dat jij zelf inschat (in het beheerscherm)
+
+# Formules. De tool kiest de formule die over 12 maanden het goedkoopst is voor de klant
+# en toch alles bevat wat de klant vraagt. In het beheerscherm kan je een andere kiezen.
+formules:
+  start:
+    naam: {nl: Start, fr: Start}
+    opstart: 0
+    maand: 39
+    max_paginas: 1
+    max_talen: 1
+    webshop: false
+    inbegrepen: {nl: "1 pagina met secties, contactformulier, Google Bedrijfsprofiel, 15 min wijzigingen per maand",
+                 fr: "1 page avec sections, formulaire de contact, fiche Google Business, 15 min de modifications par mois"}
+    kan_niet: [bestelformulier, afspraken_boeken, online_betalen, blog, extra_paginas]
+  website:
+    naam: {nl: Website, fr: Site web}
+    opstart: 390
+    maand: 55
+    max_paginas: 7
+    max_talen: 1
+    webshop: false
+    inbegrepen: {nl: "Tot 7 pagina's, contact- of offerteformulier, Google Bedrijfsprofiel, koppeling sociale media, 30 min wijzigingen per maand",
+                 fr: "Jusqu'à 7 pages, formulaire de contact ou de devis, fiche Google Business, liens réseaux sociaux, 30 min de modifications par mois"}
+    kan_niet: []
+  website_plus:
+    naam: {nl: Website Plus, fr: Site web Plus}
+    opstart: 590
+    maand: 79
+    max_paginas: 15
+    max_talen: 2
+    webshop: false
+    inbegrepen: {nl: "Tot 15 pagina's, tweetalig NL + FR, boekings- of bestelformulier met online betalen, blog, lokale SEO, 1 u wijzigingen per maand",
+                 fr: "Jusqu'à 15 pages, bilingue FR + NL, formulaire de réservation ou de commande avec paiement en ligne, blog, SEO local, 1 h de modifications par mois"}
+    inclusief: [bestelformulier, afspraken_boeken, online_betalen, blog]
+    kan_niet: []
+  webshop:
+    naam: {nl: Webshop, fr: E-shop}
+    opstart: 990
+    maand: 109
+    max_paginas: 15
+    max_talen: 1
+    max_producten: 100
+    webshop: true
+    inbegrepen: {nl: "WooCommerce tot 100 producten, Bancontact, Wero en kaart via Mollie, verzend- en btw-instellingen, 1 u wijzigingen per maand",
+                 fr: "WooCommerce jusqu'à 100 produits, Bancontact, Wero et carte via Mollie, livraison et TVA configurées, 1 h de modifications par mois"}
+    inclusief: [bestelformulier, online_betalen, blog]
+    kan_niet: []
+
+# Opties bovenop een formule. opstart = eenmalig, maand = per maand.
+opties:
+  extra_taal:
+    naam: {nl: "Extra taal", fr: "Langue supplémentaire"}
+    opstart: 190
+    maand: 10
+    per: taal
+  extra_paginas:
+    naam: {nl: "Extra pagina's (per blok van 5)", fr: "Pages supplémentaires (par bloc de 5)"}
+    opstart: 150
+    maand: 5
+    per: blok_van_5
+  extra_producten:
+    naam: {nl: "Extra producten (per blok van 100)", fr: "Produits supplémentaires (par bloc de 100)"}
+    opstart: 150
+    maand: 10
+    per: blok_van_100
+  bestelformulier:
+    naam: {nl: "Bestel- of aanvraagformulier", fr: "Formulaire de commande ou de demande"}
+    opstart: 120
+    maand: 5
+  afspraken_boeken:
+    naam: {nl: "Online afspraken boeken", fr: "Prise de rendez-vous en ligne"}
+    opstart: 150
+    maand: 10
+  online_betalen:
+    naam: {nl: "Online betalen (Bancontact, Wero, kaart)", fr: "Paiement en ligne (Bancontact, Wero, carte)"}
+    opstart: 150
+    maand: 10
+  blog:
+    naam: {nl: "Blog of nieuws", fr: "Blog ou actualités"}
+    opstart: 90
+    maand: 0
+  teksten_schrijven:
+    naam: {nl: "Teksten schrijven (per pagina)", fr: "Rédaction des textes (par page)"}
+    opstart: 45
+    maand: 0
+    per: pagina
+  teksten_samen:
+    naam: {nl: "Teksten herschrijven en verbeteren (per pagina)", fr: "Réécriture et amélioration des textes (par page)"}
+    opstart: 25
+    maand: 0
+    per: pagina
+  stockfotos:
+    naam: {nl: "Rechtenvrije foto's zoeken en plaatsen", fr: "Recherche et mise en place de photos libres de droits"}
+    opstart: 60
+    maand: 0
+  logo:
+    naam: {nl: "Eenvoudig logo", fr: "Logo simple"}
+    opstart: 250
+    maand: 0
+  overzetten:
+    naam: {nl: "Inhoud van bestaande site overzetten", fr: "Reprise du contenu du site existant"}
+    opstart: 150
+    maand: 0
+  domein_verhuizen:
+    naam: {nl: "Bestaande domeinnaam verhuizen", fr: "Transfert du nom de domaine existant"}
+    opstart: 0
+    maand: 0
+  spoed:
+    naam: {nl: "Spoedlevering (binnen 2 weken)", fr: "Livraison express (sous 2 semaines)"}
+    opstart_pct: 25        # % bovenop de opstartkost
+    maand: 0
+
+# Kortingen op de MAANDPRIJS. Opstartkost krijgt geen korting.
+betaalwijzen:
+  maandelijks_12:
+    naam: {nl: "12 maanden, maandelijks betalen", fr: "12 mois, paiement mensuel"}
+    maanden: 12
+    korting_pct: 0
+    vooruit: false
+  jaarlijks_12:
+    naam: {nl: "12 maanden, jaar vooruit betalen (1 maand gratis)", fr: "12 mois, paiement annuel anticipé (1 mois offert)"}
+    maanden: 12
+    gratis_maanden: 1
+    vooruit: true
+  maandelijks_24:
+    naam: {nl: "24 maanden, maandelijks betalen (-10%)", fr: "24 mois, paiement mensuel (-10 %)"}
+    maanden: 24
+    korting_pct: 10
+    vooruit: false
+  maandelijks_36:
+    naam: {nl: "36 maanden, maandelijks betalen (-15%)", fr: "36 mois, paiement mensuel (-15 %)"}
+    maanden: 36
+    korting_pct: 15
+    vooruit: false

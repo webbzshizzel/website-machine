@@ -1,0 +1,14 @@
+<table class="prijzen">
+  <thead><tr><th>{{ t.wat }}</th><th class="r">{{ t.eenmalig }}</th><th class="r">{{ t.per_maand }}</th></tr></thead>
+  <tbody>
+  {% for r in o.regels %}
+    <tr class="{{ r.soort }}"><td><strong>{% if r.soort == 'formule' %}{{ t.formule }} {% endif %}{{ r.naam }}</strong>{% if r.aantal and r.aantal != 1 %} <span class="aantal">× {{ r.aantal|int if r.aantal == r.aantal|int else r.aantal }}</span>{% endif %}
+      {% if r.detail %}<br><span class="detail">{{ r.detail }}</span>{% endif %}</td>
+      <td class="r">{{ r.opstart|euro }}</td><td class="r">{{ r.maand|euro }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><th>{{ t.totaal }} {{ t.excl }}</th><th class="r">{{ o.totalen.opstart|euro }}</th><th class="r">{{ o.totalen.maand|euro }}</th></tr>
+    <tr class="incl"><td>{{ t.totaal }} {{ t.incl }} ({{ o.btw_pct }}% {{ t.btw_label }})</td><td class="r">{{ o.totalen.opstart_incl|euro }}</td><td class="r">{{ o.totalen.maand_incl|euro }}</td></tr>
+  </tfoot>
+</table>

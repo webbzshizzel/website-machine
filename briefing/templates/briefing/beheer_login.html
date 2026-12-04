@@ -1,0 +1,15 @@
+{% extends "briefing/beheer_basis.html" %}
+{% block titel %}Inloggen{% endblock %}
+{% block inhoud %}
+<section class="kaart smal login">
+  <h1>Inloggen</h1>
+  {% if not ingesteld %}<p class="melding let">Er is nog geen BEHEER_WACHTWOORD ingesteld in .env. Zolang dat ontbreekt, kan niemand inloggen.</p>{% endif %}
+  {% if fout %}<p class="melding fout" role="alert">{{ fout }}</p>{% endif %}
+  <form method="post" class="formulier">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Gebruiker<input name="gebruiker" autocomplete="username" required></label>
+    <label>Wachtwoord<input name="wachtwoord" type="password" autocomplete="current-password" required></label>
+    <button class="knop" type="submit">Inloggen</button>
+  </form>
+</section>
+{% endblock %}
