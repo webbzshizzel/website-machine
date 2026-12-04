@@ -1,0 +1,19 @@
+{% extends "briefing/basis.html" %}
+{% block inhoud %}
+<progress class="voortgang" max="100" value="96" aria-label="{{ t.voortgang }}">96%</progress>
+<section class="kaart">
+  <h1>{{ t.contact_titel }}</h1>
+  <p>{{ t.contact_intro }}</p>
+  <div class="samenvatting"><h2>{{ t.samenvatting }}</h2><p>{{ d.samenvatting }}</p></div>
+  {% if fout %}<p class="melding fout" role="alert">{{ fout }}</p>{% endif %}
+  <form method="post" action="{{ url_for('briefing.contact', token=token, embed='1' if embed else None) }}" class="formulier">
+    <label>{{ t.naam }} *<input name="naam" required maxlength="120" autocomplete="name" value="{{ waarden.naam }}"></label>
+    <label>{{ t.bedrijf }} *<input name="bedrijf" required maxlength="120" autocomplete="organization" value="{{ waarden.bedrijf }}"></label>
+    <label>{{ t.email }} *<input name="email" type="email" required maxlength="120" autocomplete="email" value="{{ waarden.email }}"></label>
+    <label>{{ t.telefoon }}<input name="telefoon" type="tel" maxlength="30" autocomplete="tel" value="{{ waarden.telefoon }}"></label>
+    <label>{{ t.btw }}<input name="btw" maxlength="20" placeholder="BE0123.456.789" value="{{ waarden.btw }}"></label>
+    <p class="klein"><a href="{{ privacy_url }}" target="_blank" rel="noopener">{{ t.privacy|capitalize }}</a></p>
+    <button class="knop groot" type="submit">{{ t.verstuur_contact }} →</button>
+  </form>
+</section>
+{% endblock %}

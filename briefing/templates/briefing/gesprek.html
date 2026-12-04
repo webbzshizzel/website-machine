@@ -1,0 +1,28 @@
+{% extends "briefing/basis.html" %}
+{% block bodyklasse %}gesprekpagina{% endblock %}
+{% block inhoud %}
+<progress class="voortgang" id="balk" max="100" value="{{ voortgang }}" aria-label="{{ t.voortgang }}">{{ voortgang }}%</progress>
+<section class="gesprek" id="gesprek" aria-live="polite">
+  {% for b in d.berichten %}
+  <div class="bericht {{ b.rol }}">{% if b.rol == 'ai' %}<img src="{{ url_for('briefing.static', filename='site2go-icoon.svg') }}" alt="" class="avatar">{% endif %}<p>{{ b.tekst }}</p></div>
+  {% endfor %}
+</section>
+<form class="antwoord" id="antwoordform" method="post" action="{{ url_for('briefing.antwoord', token=token, embed='1' if embed else None) }}">
+  <div class="knoppen" id="knoppen">
+    {% for k in d.snelle_antwoorden %}<button type="submit" name="antwoord" value="{{ k }}" class="snel">{{ k }}</button>{% endfor %}
+  </div>
+  <div class="invoer">
+    <label for="antwoordveld" class="vh">{{ t.jouw_antwoord }}</label>
+    <textarea id="antwoordveld" name="antwoord" rows="1" maxlength="600" placeholder="{{ t.jouw_antwoord }}…" autofocus></textarea>
+    <button class="knop" type="submit" id="verstuur">{{ t.verstuur }}</button>
+  </div>
+  <p class="klein">{{ t.geen_gevoelig }}</p>
+  <span id="einde"></span>
+</form>
+<details class="wissen"><summary>{{ t.stoppen }}</summary>
+  <form method="post" action="{{ url_for('briefing.wissen', token=token, embed='1' if embed else None) }}">
+    <p>{{ t.wis_bevestig }}</p><button class="knop rood" type="submit">{{ t.stoppen }}</button>
+  </form>
+</details>
+<template id="tpl-bezig"><div class="bericht ai bezig"><img src="{{ url_for('briefing.static', filename='site2go-icoon.svg') }}" alt="" class="avatar"><p><span class="stip"></span><span class="stip"></span><span class="stip"></span><span class="vh">{{ t.bezig }}</span></p></div></template>
+{% endblock %}

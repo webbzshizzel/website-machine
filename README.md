@@ -1,5 +1,8 @@
 # Site2go (testversie)
 
+> **Nieuw: briefing- en offertetool.** Een AI stelt gerichte vragen aan een klant en de tool maakt een offerte
+> uit een vaste prijslijst, die jij nakijkt. Zie [BRIEFING.md](BRIEFING.md). Starten: `python briefing_app.py`.
+
 Een klant beantwoordt een intakevragenlijst. Een AI-agent (Claude) maakt daaruit een bouwplan voor een
 WordPress.org-website: pagina's met uitgeschreven teksten, huisstijl, thema, plugins, domeinnaam-advies en
 een legal hub (privacy, cookies, voorwaarden, en bij een webshop ook herroepingsrecht en verzending).

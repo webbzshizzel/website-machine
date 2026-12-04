@@ -4,3 +4,5 @@ pydantic>=2.10
 pyyaml>=6.0
 requests>=2.32
 pillow>=11.0
+cryptography>=44
+gunicorn>=23

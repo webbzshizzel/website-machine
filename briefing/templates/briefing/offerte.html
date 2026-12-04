@@ -1,0 +1,42 @@
+{% extends "briefing/basis.html" %}
+{% block titel %}{{ t.offerte }}{% endblock %}
+{% block inhoud %}
+<section class="kaart offerte">
+  <div class="offertekop">
+    <div><span class="label">{{ t.offerte }}</span><h1>{{ d.contact.bedrijf }}</h1>
+      <p class="klein">{{ t.voor }}: {{ d.contact.naam }} · {{ t.datum }}: {{ d.goedgekeurd_op|dag }} · {{ t.geldig_tot }}: {{ d.geldig_tot|dag }}</p></div>
+    <img src="{{ url_for('briefing.static', filename='site2go-icoon.svg') }}" alt="Site2go" width="48" height="48">
+  </div>
+  {% if o.voorlopig %}<p class="melding let" role="note">{{ t.voorlopig }}</p>{% endif %}
+  {% if verlopen %}<p class="melding fout">{{ t.verlopen }}</p>{% endif %}
+  <div class="samenvatting"><h2>{{ t.samenvatting }}</h2><p>{{ d.samenvatting }}</p></div>
+  {% if d.notitie_klant %}<div class="samenvatting notitie"><h2>{{ t.notitie }}</h2><p>{{ d.notitie_klant }}</p></div>{% endif %}
+  {% include "briefing/_prijstabel.html" %}
+  {% if o.open_punten %}<div class="open"><h2>{{ t.open_punten }}</h2><ul>{% for p in o.open_punten %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+
+  {% if st == 'akkoord' %}
+    {% set w = o.totalen.betaalwijzen[d.akkoord.betaalwijze] %}
+    <div class="akkoordklaar"><div class="vinkcirkel" aria-hidden="true">✓</div><h2>{{ t.akkoord_titel }}</h2>
+      <p><strong>{{ w.naam }}</strong> · {{ d.akkoord.naam }} · {{ d.akkoord.op|dag }}</p><p>{{ t.akkoord_tekst }}</p></div>
+  {% elif not verlopen %}
+  <form method="post" action="{{ url_for('briefing.akkoord', token=token, embed='1' if embed else None) }}" class="akkoordform">
+    <h2>{{ t.kies_betaling }}</h2>
+    {% if fout %}<p class="melding fout" role="alert">{{ fout }}</p>{% endif %}
+    <div class="wijzen">
+    {% for sleutel, w in o.totalen.betaalwijzen.items() %}
+      <label class="wijze"><input type="radio" name="betaalwijze" value="{{ sleutel }}" {% if loop.first %}checked{% endif %}>
+        <span class="wnaam">{{ w.naam }}</span>
+        {% if w.vooruit %}<span class="wprijs">{{ w.jaarbedrag|euro }} <small>{{ t.per_jaar_vooruit }}</small></span>
+        {% else %}<span class="wprijs">{{ w.maand|euro }} <small>{{ t.per_maand_kort }}</small></span>{% endif %}
+        <span class="wdetail">{{ t.eerste }}: {{ w.eerste_betaling|euro }}<br>{{ t.contract_totaal }} ({{ w.maanden }} m): {{ w.totaal|euro }} {{ t.excl }}<br>= {{ w.totaal_incl|euro }} {{ t.incl }}</span>
+      </label>
+    {% endfor %}
+    </div>
+    <p class="klein">{{ t.min_looptijd.format(n=o.minimum_maanden) }}</p>
+    <label class="vink"><input type="checkbox" name="akkoord" value="ja" required><span>{{ t.akkoord_vak }} <a href="{{ voorwaarden_url }}" target="_blank" rel="noopener">{{ t.voorwaarden }}</a>.</span></label>
+    <label class="naamveld">{{ t.akkoord_naam }}<input name="naam" required maxlength="120" autocomplete="name"></label>
+    <button class="knop groot" type="submit">{{ t.akkoord_knop }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

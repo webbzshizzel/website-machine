@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="nl-BE">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>{% block titel %}Briefings{% endblock %} · Site2go beheer</title>
+<link rel="icon" href="{{ url_for('briefing.static', filename='site2go-icoon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('briefing.static', filename='briefing.css') }}">
+</head>
+<body class="beheer">
+<header class="kopbalk"><div class="wrap">
+  <a class="logo" href="{{ url_for('briefing.beheer_lijst') }}"><img src="{{ url_for('briefing.static', filename='site2go-icoon.svg') }}" alt="" width="32" height="32"><span>Site<b>2</b>go <small>beheer</small></span></a>
+  {% if session.briefing_beheer %}<form method="post" action="{{ url_for('briefing.beheer_uitloggen') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Uitloggen</button></form>{% endif %}
+</div></header>
+<main class="wrap">{% block inhoud %}{% endblock %}</main>
+</body></html>
