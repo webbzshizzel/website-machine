@@ -1,6 +1,6 @@
 # Intakevragenlijst van Site2go.
 # Je kunt hier vragen toevoegen of aanpassen zonder code te wijzigen.
-# type: tekst | lang | keuze | meerkeuze | janee
+# type: tekst | lang | keuze | meerkeuze | janee | domein (tekstveld met knop "Controleer")
 # verplicht: true = moet ingevuld worden
 
 secties:
@@ -79,8 +79,11 @@ secties:
   - titel: Praktisch en juridisch
     vragen:
       - id: domeinnaam
-        vraag: Heb je al een domeinnaam? Zo ja, welke? Zo nee, welke wil je?
-        type: tekst
+        vraag: Welke domeinnaam wil je? (bv. bakkerijdezonnebloem.be; heb je er al een, vul die dan in)
+        type: domein
+      - id: domein_al_van_mij
+        vraag: Is die domeinnaam al van jou (geregistreerd op jouw naam)?
+        type: janee
       - id: email
         vraag: Op welk e-mailadres wil je berichten van de site ontvangen?
         type: tekst

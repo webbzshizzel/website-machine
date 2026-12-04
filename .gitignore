@@ -5,3 +5,4 @@ data/klanten/*.json
 output/*
 !output/.gitkeep
 !data/klanten/.gitkeep
+data/betalingen/
