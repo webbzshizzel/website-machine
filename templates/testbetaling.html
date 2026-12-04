@@ -1,0 +1,6 @@
+{% extends "basis.html" %}{% block inhoud %}
+<h1>Testbetaling</h1>
+<div class="melding">Dit is een nagemaakte betaalpagina (testmodus). Er wordt geen geld gevraagd. Met Mollie gekoppeld komt de klant hier op de echte betaalpagina van Mollie.</div>
+<div class="kaart"><p><strong>{{ b.omschrijving }}</strong></p><p>Bedrag: € {{ b.bedrag }} · status: {{ b.status }}</p>
+<form method="post"><button name="uitkomst" value="betaald">Betaling geslaagd</button>
+<button name="uitkomst" value="mislukt" style="background:#777">Betaling mislukt</button></form></div>{% endblock %}

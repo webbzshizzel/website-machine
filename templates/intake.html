@@ -6,6 +6,9 @@
 {% for v in s.vragen %}
 <label class="v" for="{{ v.id }}">{{ v.vraag }}{% if v.verplicht %} <span class="req">*</span>{% endif %}</label>
 {% if v.type == "tekst" %}<input type="text" id="{{ v.id }}" name="{{ v.id }}" {% if v.verplicht %}required{% endif %}>
+{% elif v.type == "domein" %}<div style="display:flex;gap:8px"><input type="text" id="{{ v.id }}" name="{{ v.id }}" placeholder="jouwbedrijf.be" {% if v.verplicht %}required{% endif %}>
+<button type="button" onclick="controleerDomein('{{ v.id }}')" style="padding:8px 14px">Controleer</button></div>
+<p id="{{ v.id }}-uitslag" class="sub" style="margin:6px 0 0"></p>
 {% elif v.type == "lang" %}<textarea id="{{ v.id }}" name="{{ v.id }}" {% if v.verplicht %}required{% endif %}></textarea>
 {% elif v.type == "keuze" %}<select id="{{ v.id }}" name="{{ v.id }}" {% if v.verplicht %}required{% endif %}><option value="">Kies…</option>{% for o in v.opties %}<option>{{ o }}</option>{% endfor %}</select>
 {% elif v.type == "meerkeuze" %}{% for o in v.opties %}<label class="opt"><input type="checkbox" name="{{ v.id }}" value="{{ o }}"> {{ o }}</label>{% endfor %}
@@ -13,4 +16,17 @@
 {% endif %}{% endfor %}</fieldset>{% endfor %}
 <button type="submit">Maak mijn website-plan</button>
 <p id="bezig" class="melding">Even geduld, de agent is bezig (dit kan 1 tot 3 minuten duren)…</p>
-</form>{% endblock %}
+</form>
+<script>
+async function controleerDomein(id){
+  const veld=document.getElementById(id), uit=document.getElementById(id+'-uitslag');
+  if(!veld.value.trim()){uit.textContent='Vul eerst een naam in.';return}
+  uit.textContent='Even nakijken…';
+  try{const r=await fetch('/api/domein?naam='+encodeURIComponent(veld.value));const d=await r.json();
+    const kleur={vrij:'#1e7d45',bezet:'#c0392b',ongeldig:'#c0392b'}[d.status]||'#8a6d00';
+    const b=document.createElement('strong');b.style.color=kleur;b.textContent=d.domein;
+    uit.replaceChildren(b,document.createTextNode(': '+d.uitleg));
+    if(d.domein && d.status!=='ongeldig') veld.value=d.domein;
+  }catch(e){uit.textContent='Nakijken lukte niet; we kijken het later na.'}
+}
+</script>{% endblock %}

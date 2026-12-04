@@ -12,27 +12,104 @@
 <p><strong>Webshop:</strong> {{ "ja (WooCommerce)" if plan.webshop else "nee" }} · <strong>Domeinnaam:</strong> {{ plan.domeinnaam_advies }}</p></div>
 <div class="kaart"><h3>Nog na te vragen</h3><ul>{% for v in plan.open_vragen %}<li>{{ v }}</li>{% else %}<li>Niets</li>{% endfor %}</ul></div>
 {% if fout %}<div class="melding fout">{{ fout }}</div>{% endif %}
-<div class="kaart"><h3>Stap 1: proefsite op een subdomein</h3>
+{% if melding %}<div class="melding ok">{{ melding }}</div>{% endif %}
+<p><strong>Status:</strong> {{ STATUS[st.status] }}</p>
+
+<div class="kaart"><h3>Stap 1: domeinnaam</h3>
+{% if st.gekozen_domein %}<p class="melding{% if st.domein_al_van_klant or (st.domein_check and st.domein_check.status == "vrij") %} ok{% endif %}">Gekozen: <strong>{{ st.gekozen_domein }}</strong>
+  {% if st.domein_al_van_klant %}(al van de klant, niet te registreren){% elif st.domein_check %}({{ st.domein_check.uitleg }} Nagekeken op {{ st.domein_check.op|datum }}){% endif %}</p>{% endif %}
+{% if st.status in ("plan", "proef", "verlopen", "betaald") %}
+<p>Voorstellen (klik om na te kijken):
+{% for d in domeinvoorstellen %}<button type="button" class="dknop" data-d="{{ d }}" style="background:#eef1fb;color:#1f2430;padding:4px 10px;margin:3px;font-weight:400">{{ d }}</button>{% endfor %}</p>
+<p id="duitslag" class="sub"></p>
+<form method="post" action="{{ url_for('kies_domein', kid=kid) }}">
+<label class="v" for="domeinkeuze">Domeinnaam</label><input type="text" id="domeinkeuze" name="domein" value="{{ st.gekozen_domein or (domeinvoorstellen[0] if domeinvoorstellen else '') }}" required>
+<label class="opt"><input type="checkbox" name="eigen" value="ja" {% if st.domein_al_van_klant or (eigen_domein and not st.gekozen_domein) %}checked{% endif %}> De klant heeft dit domein al</label>
+<p><button>Kies deze domeinnaam</button></p></form>
+<script>
+document.querySelectorAll('.dknop').forEach(k=>k.onclick=async()=>{
+  const uit=document.getElementById('duitslag');uit.textContent='Even nakijken…';
+  document.getElementById('domeinkeuze').value=k.dataset.d;
+  try{const d=await (await fetch('/api/domein?naam='+encodeURIComponent(k.dataset.d))).json();
+      uit.textContent=d.domein+': '+d.uitleg;}catch(e){uit.textContent='Nakijken lukte niet.'}
+});
+</script>
+{% endif %}
+</div>
+
+<div class="kaart"><h3>Stap 2: proefsite op een subdomein (7 dagen)</h3>
 {% if st.status == "plan" %}
   {% if wp %}<form method="post" action="{{ url_for('proefsite', kid=kid) }}" onsubmit="this.querySelector('button').disabled=true">
-  <p>De klant krijgt een voorbeeldsite op <strong><span id="sd">{{ voorstel }}</span>.{{ basis }}</strong>. Zoekmachines zien ze niet.</p>
+  <p>De klant krijgt een voorbeeldsite op <strong><span id="sd">{{ voorstel }}</span>.{{ basis }}</strong>. Zoekmachines zien ze niet.
+  Na 7 dagen zonder betaling gaat ze vanzelf offline (ze wordt niet verwijderd).</p>
   <label class="v" for="subdomein">Subdomein</label><input type="text" id="subdomein" name="subdomein" value="{{ voorstel }}" oninput="document.getElementById('sd').textContent=this.value">
   <p><button>Maak proefsite</button></p></form>
   {% else %}<p class="melding">Vul eerst WP_URL, WP_USER en WP_APP_PASSWORD in (zie de handleiding SETUP-VIMEXX.md).</p>{% endif %}
 {% elif st.status == "proef" and not st.gepubliceerd %}<p class="melding fout">De proefsite {{ st.subdomein }} is aangemaakt, maar de pagina's staan er nog niet op.</p>
   <form method="post" action="{{ url_for('proefsite', kid=kid) }}"><button>Pagina's opnieuw proberen</button></form>
-{% else %}<p class="melding ok">Proefsite staat klaar{% if st.subdomein %} op <strong>{{ st.subdomein }}</strong>{% endif %}. {% if st.status == "proef" %}<a href="{{ st.url }}" target="_blank">Bekijk de proefsite</a>{% endif %}</p>{% endif %}
+{% elif st.status == "proef" %}
+  <p class="melding ok">Proefsite staat online op <a href="{{ st.url }}" target="_blank">{{ st.subdomein }}</a>{% if st.vervalt_op %}, tot {{ st.vervalt_op|datum }}
+  ({% if dagen_over <= 1 %}laatste dag{% else %}nog {{ dagen_over }} dag{{ "en" if dagen_over != 1 }}{% endif %}){% endif %}.</p>
+  <form method="post" action="{{ url_for('proef_actie', kid=kid, actie='verleng') }}" style="display:inline"><button>Verleng met 7 dagen</button></form>
+  <form method="post" action="{{ url_for('proef_actie', kid=kid, actie='offline') }}" style="display:inline"><button style="background:#777">Nu offline halen</button></form>
+{% elif st.status == "verlopen" %}
+  <p class="melding fout">De proefperiode is voorbij: {{ st.subdomein }} staat offline. Er is niets verwijderd; na betaling (of verlengen) staat ze meteen weer online.</p>
+  <form method="post" action="{{ url_for('proef_actie', kid=kid, actie='verleng') }}"><button>Verleng met 7 dagen</button></form>
+{% else %}<p class="melding ok">Proefsite afgerond{% if st.subdomein %} ({{ st.subdomein }}){% endif %}.</p>{% endif %}
 </div>
-<div class="kaart"><h3>Stap 2: na betaling verhuizen naar een eigen domein</h3>
-{% if st.status == "proef" %}
-<ol><li>Laat de domeinnaam registreren (of verhuizen) en zet de A-record naar het IP-adres van je Vimexx-hosting.</li>
-<li>Voeg het domein in Vimexx toe als extra domein (alias) op het hosting-pakket van het netwerk en vraag er een SSL-certificaat voor aan.</li>
-<li>Vul het domein hieronder in.</li></ol>
-<form method="post" action="{{ url_for('verhuis', kid=kid) }}" onsubmit="this.querySelector('button').disabled=true">
-<label class="v" for="domein">Eigen domein van de klant</label><input type="text" id="domein" name="domein" placeholder="bv. bakkerijdezonnebloem.be" required>
-<label class="opt"><input type="checkbox" name="betaald" value="ja" required> De klant heeft betaald</label>
-<p><button>Verhuis naar eigen domein</button></p></form>
-{% elif st.status == "live" %}<p class="melding ok">Live op <a href="{{ st.url }}" target="_blank">{{ st.domein }}</a>.</p>
-{% else %}<p>Eerst een proefsite maken.</p>{% endif %}
+
+<div class="kaart"><h3>Stap 3: betaling</h3>
+{% if st.betaald_op %}<p class="melding ok">Betaald op {{ st.betaald_op|datum }}{% if st.betaling and st.betaling.id != "handmatig" %} (betaling {{ st.betaling.id }}){% endif %}.</p>
+{% else %}
+  {% if testbetaling %}<p class="melding">Testmodus: Mollie is nog niet gekoppeld. De betaallink opent een testpagina; er wordt geen geld gevraagd.</p>{% endif %}
+  <p>Prijs: <strong>€ {{ prijs }}</strong> ({{ "webshop" if plan.webshop else "website" }}).
+  {% if st.betaling %}Laatste betaling: {{ st.betaling.status }}.{% endif %}</p>
+  <form method="post" action="{{ url_for('betaal', kid=kid) }}"><button>Maak betaallink</button></form>
+  <details style="margin-top:12px"><summary>Klant betaalde anders (bv. overschrijving)</summary>
+  <form method="post" action="{{ url_for('handmatig_betaald', kid=kid) }}">
+  <label class="opt"><input type="checkbox" name="zeker" value="ja" required> Het geld is ontvangen</label>
+  <p><button>Markeer als betaald</button></p></form></details>
+{% endif %}
+</div>
+
+<div class="kaart"><h3>Stap 4: domeinnaam registreren</h3>
+{% if st.domein_al_van_klant %}<p>De klant heeft {{ st.gekozen_domein }} al. Vraag de klant om de A-record (of de nameservers) naar je Vimexx-hosting te laten wijzen, of om het domein naar Vimexx te verhuizen.</p>
+{% elif not st.registratie %}<p>Gebeurt na betaling{% if not st.gekozen_domein %}; kies eerst een domeinnaam in stap 1{% endif %}.</p>
+{% elif st.registratie.status == "gedaan" %}<p class="melding ok">{{ st.registratie.domein }} is geregistreerd (afgevinkt op {{ st.registratie.gedaan_op|datum }}).</p>
+{% else %}<p class="melding{% if st.registratie.status == 'fout' %} fout{% endif %}">{{ st.registratie.uitleg }}</p>
+  <form method="post" action="{{ url_for('registratie_klaar', kid=kid) }}"><button>Domein geregistreerd</button></form>{% endif %}
+</div>
+
+<div class="kaart"><h3>Stap 5: verhuizen naar een eigen WordPress op het eigen domein</h3>
+{% if st.status == "geexporteerd" %}<p class="melding ok">Live op <a href="{{ st.url }}" target="_blank">{{ st.domein }}</a> als losse WordPress. De kopie op het netwerk staat offline als reserve.</p>
+{% elif st.status == "live" %}<p class="melding ok">Live op <a href="{{ st.url }}" target="_blank">{{ st.domein }}</a> (binnen het netwerk).</p>
+{% elif st.status == "betaald" %}
+  {% if st.export %}
+  <p class="melding ok">Exportpakket voor <strong>{{ st.export.domein }}</strong> is klaar ({{ (st.export.grootte / 1048576)|round(1) }} MB{% if st.export.webshop %}, met WooCommerce{% endif %}).
+  Sleutel voor het installatiescript: <code>{{ st.export.sleutel }}</code></p>
+  <p><a class="knop" href="{{ url_for('export_download', kid=kid) }}">Download het pakket</a></p>
+  <ol>
+    <li>Voeg in DirectAdmin (Vimexx) het domein <strong>{{ st.export.domein }}</strong> toe aan het hostingaccount van de klant en vraag een SSL-certificaat aan (Let's Encrypt).</li>
+    <li>Maak in DirectAdmin een lege MySQL-database met gebruiker. Noteer naam, gebruiker en wachtwoord.</li>
+    <li>Upload het pakket naar <code>public_html</code> van dat domein (Bestandsbeheer) en pak het daar uit.</li>
+    <li>Open <strong>{{ st.export.url }}/site2go-installer.php</strong>, vul de sleutel en de databasegegevens in en klik op Installeer.</li>
+    <li>Kijk de site na. Klopt alles? Klik dan hieronder: de kopie op het netwerk gaat offline (niet verwijderd).</li>
+  </ol>
+  <form method="post" action="{{ url_for('export_klaar', kid=kid) }}"><button>De site draait op het eigen domein</button></form>
+  <details style="margin-top:12px"><summary>Pakket opnieuw maken</summary>
+  {% endif %}
+  {% if st.site_id %}
+  <form method="post" action="{{ url_for('export', kid=kid) }}" onsubmit="this.querySelector('button').disabled=true">
+  <p>Haalt de site (pagina's, thema, plugins, media{% if plan.webshop %}, WooCommerce-producten en bestellingen{% endif %}) uit het netwerk als één zip-pakket.</p>
+  <label class="v" for="exportdomein">Domein</label><input type="text" id="exportdomein" name="domein" value="{{ st.gekozen_domein or '' }}" required>
+  <p><button>Maak exportpakket</button></p></form>
+  {% else %}<p>Er is geen proefsite om te exporteren.</p>{% endif %}
+  {% if st.export %}</details>{% endif %}
+  <details style="margin-top:12px"><summary>Alternatief: de site op het netwerk laten en enkel het domein koppelen</summary>
+  <p>Zet de A-record van het domein naar je hosting en voeg het in DirectAdmin toe als domeinalias (pointer) van het netwerk, met SSL.</p>
+  <form method="post" action="{{ url_for('verhuis', kid=kid) }}" onsubmit="this.querySelector('button').disabled=true">
+  <label class="v" for="domein">Eigen domein van de klant</label><input type="text" id="domein" name="domein" value="{{ st.gekozen_domein or '' }}" required>
+  <p><button>Koppel domein</button></p></form></details>
+{% else %}<p>Kan pas na betaling.</p>{% endif %}
 </div>
 <p><a href="{{ url_for('intake') }}">Nieuwe intake</a> · <a href="{{ url_for('klanten') }}">Alle klanten</a></p>{% endblock %}
