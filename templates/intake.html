@@ -1,6 +1,6 @@
 {% extends "basis.html" %}{% block inhoud %}
-<h1>Site2go</h1><p><a href="/klanten">Alle klanten</a></p><p class="sub">Beantwoord de vragen; de agent maakt er een website-plan van.</p>
-{% if not claude %}<div class="melding">Demo-modus: er is geen Claude API-sleutel ingesteld, dus je krijgt een eenvoudig sjabloon in plaats van uitgeschreven AI-teksten.</div>{% endif %}
+<h1>Site2go</h1>{% if is_beheerder() %}<p><a href="/klanten">Alle klanten</a></p>{% endif %}<p class="sub">Beantwoord de vragen; de agent maakt er een website-plan van.</p>
+{% if not claude and is_beheerder() %}<div class="melding">Demo-modus: er is geen Claude API-sleutel ingesteld, dus je krijgt een eenvoudig sjabloon in plaats van uitgeschreven AI-teksten.</div>{% endif %}
 {% if fout %}<div class="melding fout">{{ fout }}</div>{% endif %}
 <form method="post" enctype="multipart/form-data" onsubmit="document.getElementById('bezig').style.display='block'">
 {% for s in vragen.secties %}<fieldset><legend>{{ s.titel }}</legend>

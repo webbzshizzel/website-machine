@@ -1,0 +1,49 @@
+# Instellingen voor Render (render.com): de Site2go-app op app.site2go.be.
+# Geheime sleutels (wachtwoorden, API-sleutels) staan NIET hier maar in Render > Environment.
+services:
+  - type: web
+    name: site2go-app
+    runtime: python
+    plan: starter
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    # 1 proces met threads: de inlogblokkering en intakelimiet tellen dan voor alle bezoekers samen.
+    # Lange time-out omdat de agent 1 tot 3 minuten nodig heeft en een export lang kan duren.
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 900 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    disk:
+      name: site2go-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: ACHTER_PROXY
+        value: "ja"
+      - key: SITE2GO_DATA
+        value: /var/data
+      - key: WP_URL
+        value: https://site2go.be
+      - key: PROEF_DAGEN
+        value: "7"
+      - key: BEHEER_GEBRUIKER
+        value: beheer
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BEHEER_WACHTWOORD
+        sync: false
+      - key: WP_USER
+        sync: false
+      - key: WP_APP_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PIXABAY_API_KEY
+        sync: false
+      - key: PEXELS_API_KEY
+        sync: false
+      - key: UNSPLASH_ACCESS_KEY
+        sync: false

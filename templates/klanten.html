@@ -1,5 +1,5 @@
 {% extends "basis.html" %}{% block inhoud %}
-<h1>Klanten</h1><p class="sub">Overzicht van alle sites van Site2go.</p>
+<form method="post" action="{{ url_for('logout') }}" style="float:right"><button style="background:#777;padding:8px 14px">Uitloggen</button></form><h1>Klanten</h1><p class="sub">Overzicht van alle sites van Site2go.</p>
 {% if fout %}<div class="melding fout">{{ fout }}</div>{% endif %}
 {% if melding %}<div class="melding ok">{{ melding }}</div>{% endif %}
 <div class="kaart"><table style="width:100%;border-collapse:collapse">
