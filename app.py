@@ -7,17 +7,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
-from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, url_for
+from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, session, url_for
 
-from machine import afbeeldingen, betaling, domeinen
+from machine import afbeeldingen, beheer, betaling, domeinen
 from machine.agent import heeft_claude_toegang, maak_siteplan
 from machine.registrar import kies_registrar
 from machine.siteplan import SitePlan
 from machine.voorbeeld import render_voorbeeld
 
 BASIS = Path(__file__).parent
-KLANTEN = BASIS / "data" / "klanten"
-OUTPUT = BASIS / "output"
 
 
 def laad_env():
@@ -31,7 +29,24 @@ def laad_env():
 
 
 laad_env()
+# Op een server zet je SITE2GO_DATA op een blijvende schijf (bv. /var/data); anders de mappen naast de code.
+_DATA = Path(os.environ["SITE2GO_DATA"]) if os.environ.get("SITE2GO_DATA") else None
+KLANTEN = _DATA / "klanten" if _DATA else BASIS / "data" / "klanten"
+OUTPUT = _DATA / "output" if _DATA else BASIS / "output"
+if _DATA:
+    betaling.BETALINGEN = _DATA / "betalingen"
+for _map in (KLANTEN, OUTPUT):
+    _map.mkdir(parents=True, exist_ok=True)
 app = Flask(__name__)
+if os.environ.get("ACHTER_PROXY") == "ja":
+    # Op Render komt elk bezoek via hun proxy binnen; zo zien we het echte IP-adres van de bezoeker.
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+# Geheime sleutel voor de inlogcookie (SECRET_KEY in .env; zonder sleutel blijft niemand ingelogd na een herstart).
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=os.environ.get("WP_URL", "").startswith("https"),
+                  PERMANENT_SESSION_LIFETIME=12 * 3600)
 # Uploads: max. 20 foto's van 10 MB (zie machine/afbeeldingen.py), plus wat ruimte voor de rest van het formulier.
 app.config["MAX_CONTENT_LENGTH"] = afbeeldingen.MAX_BESTANDEN * afbeeldingen.MAX_BYTES + 5 * 1024 * 1024
 app.jinja_env.globals["STATUS"] = {
@@ -41,6 +56,60 @@ app.jinja_env.globals["STATUS"] = {
 }
 app.jinja_env.filters["datum"] = lambda iso: datetime.fromisoformat(iso).astimezone().strftime("%d/%m/%Y %H:%M") if iso else ""
 VRAGEN = yaml.safe_load((BASIS / "machine" / "vragen.yaml").read_text(encoding="utf-8"))
+
+
+def is_beheerder() -> bool:
+    if session.get("beheer"):
+        return True
+    return not beheer.wachtwoord_ingesteld() and beheer.lokaal(request.remote_addr)
+
+
+app.jinja_env.globals["is_beheerder"] = is_beheerder
+
+
+@app.before_request
+def bescherm_beheer():
+    if request.endpoint in beheer.PUBLIEK or request.endpoint is None or is_beheerder():
+        return None
+    if request.method == "GET":
+        return redirect(url_for("login", volgende=request.full_path.rstrip("?")))
+    abort(403)
+
+
+@app.after_request
+def veilige_headers(antwoord):
+    antwoord.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    antwoord.headers.setdefault("X-Content-Type-Options", "nosniff")
+    antwoord.headers.setdefault("Referrer-Policy", "same-origin")
+    return antwoord
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    volgende = request.values.get("volgende", "")
+    if not volgende.startswith("/") or volgende.startswith("//"):
+        volgende = url_for("klanten")
+    fout = None
+    if request.method == "POST":
+        ip = request.remote_addr or ""
+        if beheer.geblokkeerd(ip):
+            fout = "Te veel foute pogingen. Probeer het over 15 minuten opnieuw."
+        elif not beheer.wachtwoord_ingesteld():
+            fout = "Er is nog geen BEHEER_WACHTWOORD ingesteld in .env."
+        elif beheer.controleer(ip, request.form.get("gebruiker", ""), request.form.get("wachtwoord", "")):
+            session.clear()
+            session["beheer"] = True
+            session.permanent = True
+            return redirect(volgende)
+        else:
+            fout = "Gebruikersnaam of wachtwoord klopt niet."
+    return render_template("login.html", fout=fout, volgende=volgende), (401 if fout else 200)
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("intake"))
 
 
 def klant_id(naam: str) -> str:
@@ -65,6 +134,8 @@ def verklaring_ok() -> bool:
 
 @app.post("/")
 def verwerk():
+    if not is_beheerder() and not beheer.intake_toegestaan(request.remote_addr or ""):
+        return intake(fout="Je hebt het formulier al enkele keren verstuurd. Probeer het binnen een uur opnieuw."), 429
     upload_vragen = [v["id"] for s in VRAGEN["secties"] for v in s["vragen"] if v["type"] == "upload"]
     bestanden = [f for veld in upload_vragen for f in gekozen_bestanden(veld)]
     if bestanden and not verklaring_ok():
@@ -99,6 +170,8 @@ def verwerk():
     plan, modus = maak_siteplan(antwoorden, VRAGEN)
     (OUTPUT / f"{kid}.plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
     (OUTPUT / f"{kid}.html").write_text(render_voorbeeld(plan), encoding="utf-8")
+    if not is_beheerder():
+        return render_template("bedankt.html", naam=plan.site_titel)
     return redirect(url_for("resultaat", kid=kid, modus=modus))
 
 
